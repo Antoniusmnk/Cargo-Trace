@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ExceptionApiController;
 use App\Http\Controllers\Api\LocationApiController;
 use App\Http\Controllers\Api\ShipmentApiController;
 use App\Http\Controllers\Api\TrackingApiController;
+use App\Http\Controllers\Api\WeatherApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -54,4 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exceptions', [ExceptionApiController::class, 'indexAll'])->name('api.exceptions.index');
     Route::patch('/exceptions/{exception}', [ExceptionApiController::class, 'update'])->name('api.exceptions.update');
     Route::post('/shipments/{shipment}/recalculate-eta', [ExceptionApiController::class, 'recalculateEta'])->name('api.shipments.recalculate-eta');
+
+    // Maritime Weather Forecast
+    Route::get('/shipments/{shipment}/weather', [WeatherApiController::class, 'show'])->name('api.shipments.weather');
 });
