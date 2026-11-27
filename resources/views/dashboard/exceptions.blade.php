@@ -86,6 +86,10 @@
                         <span class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-300 border border-rose-500/30">
                             Exception Center
                         </span>
+                        <a href="{{ route('fleet-map.index') }}" 
+                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            Fleet Map
+                        </a>
                     </div>
                 </div>
 

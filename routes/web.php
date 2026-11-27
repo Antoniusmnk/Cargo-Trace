@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Web\FleetMapWebController;
 use App\Http\Controllers\Web\ShipmentExceptionWebController;
 use App\Http\Controllers\Web\ShipmentTrackingWebController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,7 @@ Route::middleware('auth')->group(function () {
 
     // Exception Center & Disruption Management (Operator & Admin)
     Route::middleware('role:operator,admin')->group(function () {
+        Route::get('/fleet-map', [FleetMapWebController::class, 'index'])->name('fleet-map.index');
         Route::get('/exceptions', [ShipmentExceptionWebController::class, 'index'])->name('exceptions.index');
         Route::post('/shipments/{shipment}/exceptions', [ShipmentExceptionWebController::class, 'store'])->name('shipments.exceptions.store');
         Route::post('/exceptions/{exception}/resolve', [ShipmentExceptionWebController::class, 'resolve'])->name('exceptions.resolve');
