@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Web\FleetMapWebController;
 use App\Http\Controllers\Web\ShipmentExceptionWebController;
 use App\Http\Controllers\Web\ShipmentTrackingWebController;
+use App\Services\DashboardAnalyticsService;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,8 +61,13 @@ Route::prefix('admin')
     ->as('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard.admin');
+        Route::get('/dashboard', function (DashboardAnalyticsService $analytics) {
+            return view('dashboard.admin', [
+                'metrics' => $analytics->getOverviewMetrics(),
+                'statusDistribution' => $analytics->getStatusDistributionData(),
+                'carrierData' => $analytics->getShipmentsByCarrierData(),
+                'urgentShipments' => $analytics->getRecentUrgentShipments(),
+            ]);
         })->name('dashboard');
 
         Route::get('/shipments', function () {
@@ -90,8 +96,13 @@ Route::prefix('operator')
     ->as('operator.')
     ->middleware(['auth', 'role:operator,admin'])
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard.operator');
+        Route::get('/dashboard', function (DashboardAnalyticsService $analytics) {
+            return view('dashboard.operator', [
+                'metrics' => $analytics->getOverviewMetrics(),
+                'statusDistribution' => $analytics->getStatusDistributionData(),
+                'carrierData' => $analytics->getShipmentsByCarrierData(),
+                'urgentShipments' => $analytics->getRecentUrgentShipments(),
+            ]);
         })->name('dashboard');
 
         Route::get('/shipments', function () {
