@@ -87,11 +87,16 @@
                         <a href="{{ route('fleet-map.index') }}" class="px-3 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
                             Fleet Map
                         </a>
+                        <a href="{{ route('admin.audit-logs') }}" class="px-3 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                            Audit Logs
+                        </a>
                     </div>
                 </div>
 
                 <!-- Navigation links & User actions -->
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    @include('partials.notification-bell')
+
                     <a href="{{ route('operator.dashboard') }}" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition">
                         <span>Lihat Workspace Operator &rarr;</span>
                     </a>

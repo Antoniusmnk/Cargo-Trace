@@ -107,7 +107,9 @@
                 </div>
 
                 <!-- User Profile & Logout -->
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    @include('partials.notification-bell')
+
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/10 text-sky-300 border border-sky-500/30">
                         {{ Auth::user()->role }}
                     </span>

@@ -142,6 +142,14 @@ class Shipment extends Model
     }
 
     /**
+     * Get the notifications related to this shipment.
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class)->latest();
+    }
+
+    /**
      * Scope a query to only include shipments for a given customer.
      */
     public function scopeForCustomer(Builder $query, int|string $userId): Builder

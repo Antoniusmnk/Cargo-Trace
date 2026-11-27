@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Web\AuditLogWebController;
 use App\Http\Controllers\Web\FleetMapWebController;
+use App\Http\Controllers\Web\NotificationWebController;
 use App\Http\Controllers\Web\ShipmentExceptionWebController;
 use App\Http\Controllers\Web\ShipmentTrackingWebController;
 use App\Http\Controllers\Web\ShipmentWebController;
@@ -44,6 +46,10 @@ Route::middleware('auth')->group(function () {
         };
     })->name('dashboard');
 
+    // In-App Notifications
+    Route::post('/notifications/{notification}/read', [NotificationWebController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationWebController::class, 'markAllAsRead'])->name('notifications.read-all');
+
     // Visual Interactive Timeline & Tracking Checkpoints
     Route::get('/shipments/{shipment}/tracking', [ShipmentTrackingWebController::class, 'show'])->name('shipments.tracking.show');
     Route::post('/shipments/{shipment}/tracking/checkpoints', [ShipmentTrackingWebController::class, 'addCheckpoint'])->name('shipments.tracking.checkpoint.store');
@@ -84,6 +90,8 @@ Route::prefix('admin')
                 'locations' => \App\Models\Location::orderBy('name')->get(),
             ]);
         })->name('locations');
+
+        Route::get('/audit-logs', [AuditLogWebController::class, 'index'])->name('audit-logs');
     });
 
 // Operator Route Group (Admin is also permitted)

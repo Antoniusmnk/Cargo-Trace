@@ -92,4 +92,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Shipment::class, 'customer_id');
     }
+
+    /**
+     * Get the notifications for the user.
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class)->latest();
+    }
+
+    /**
+     * Get the audit logs created by the user.
+     */
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
 }

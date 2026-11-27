@@ -91,7 +91,9 @@
                 </div>
 
                 <!-- Navigation & User actions -->
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    @include('partials.notification-bell')
+
                     <div class="hidden sm:flex flex-col text-right">
                         <span class="text-sm font-bold text-white">{{ Auth::user()->name }}</span>
                         <span class="text-xs text-cyan-300">{{ Auth::user()->email }}</span>

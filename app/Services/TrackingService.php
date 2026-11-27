@@ -12,6 +12,16 @@ use Illuminate\Support\Facades\DB;
 
 class TrackingService
 {
+    protected AuditLogService $auditLogService;
+    protected NotificationService $notificationService;
+
+    public function __construct(
+        ?AuditLogService $auditLogService = null,
+        ?NotificationService $notificationService = null
+    ) {
+        $this->auditLogService = $auditLogService ?? app(AuditLogService::class);
+        $this->notificationService = $notificationService ?? app(NotificationService::class);
+    }
     /**
      * Linear strict state machine transition map.
      */
@@ -72,7 +82,9 @@ class TrackingService
             }
         }
 
-        return DB::transaction(function () use ($shipment, $data, $actor, $newStatus) {
+        $oldStatus = $shipment->current_status;
+
+        return DB::transaction(function () use ($shipment, $data, $actor, $newStatus, $oldStatus) {
             // Auto-fill location metadata if location_id is provided and fields are omitted
             if (! empty($data['location_id'])) {
                 $location = Location::find($data['location_id']);
@@ -93,6 +105,18 @@ class TrackingService
                 $updateData['estimated_arrival'] = $data['event_time'];
             }
             $shipment->update($updateData);
+
+            // Audit log & customer notification
+            $this->auditLogService->log(
+                $actor,
+                'STATUS_TRANSITION',
+                $shipment,
+                ['status' => $oldStatus],
+                ['status' => $newStatus],
+                app()->runningInConsole() ? '127.0.0.1' : request()->ip()
+            );
+
+            $this->notificationService->notifyCustomerOnStatusChange($shipment, $oldStatus, $newStatus);
 
             return $event->load(['creator', 'location', 'shipment']);
         });

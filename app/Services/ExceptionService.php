@@ -11,9 +11,16 @@ use Illuminate\Support\Facades\DB;
 
 class ExceptionService
 {
+    protected AuditLogService $auditLogService;
+    protected NotificationService $notificationService;
+
     public function __construct(
-        protected EtaService $etaService
+        protected EtaService $etaService,
+        ?AuditLogService $auditLogService = null,
+        ?NotificationService $notificationService = null
     ) {
+        $this->auditLogService = $auditLogService ?? app(AuditLogService::class);
+        $this->notificationService = $notificationService ?? app(NotificationService::class);
     }
 
     /**
@@ -41,6 +48,18 @@ class ExceptionService
                 );
             }
 
+            // Audit log & customer notification
+            $this->auditLogService->log(
+                $reporter,
+                'EXCEPTION_REPORTED',
+                $exception,
+                null,
+                $exception->toArray(),
+                app()->runningInConsole() ? '127.0.0.1' : request()->ip()
+            );
+
+            $this->notificationService->notifyCustomerOnException($shipment, $exception);
+
             return $exception->load(['shipment', 'reporter']);
         });
     }
@@ -65,7 +84,9 @@ class ExceptionService
             throw new DomainException("Transisi status exception dari {$exception->status} ke {$newStatus} tidak valid.");
         }
 
-        return DB::transaction(function () use ($exception, $newStatus, $resolutionNotes) {
+        $oldStatus = $exception->status;
+
+        return DB::transaction(function () use ($exception, $newStatus, $resolutionNotes, $oldStatus) {
             $updateData = ['status' => $newStatus];
 
             if ($newStatus === 'RESOLVED') {
@@ -74,6 +95,19 @@ class ExceptionService
             }
 
             $exception->update($updateData);
+
+            if ($newStatus === 'RESOLVED') {
+                $this->auditLogService->log(
+                    auth()->user() ?? $exception->reporter,
+                    'EXCEPTION_RESOLVED',
+                    $exception,
+                    ['status' => $oldStatus],
+                    ['status' => 'RESOLVED', 'resolution_notes' => $updateData['resolution_notes']],
+                    app()->runningInConsole() ? '127.0.0.1' : request()->ip()
+                );
+
+                $this->notificationService->notifyCustomerOnExceptionResolved($exception->shipment, $exception);
+            }
 
             return $exception->refresh();
         });
