@@ -1,6 +1,6 @@
 # Dokumentasi REST API CargoTrace & Panduan Postman
 
-Dokumen ini merupakan panduan pengujian dan integrasi endpoint REST API pada platform **CargoTrace** (Global Shipment Visibility & Tracking Platform) sesuai standar spesifikasi `PROJECT_SPEC.md` (Milestone P8 & P9).
+Dokumen ini merupakan panduan pengujian dan integrasi endpoint REST API pada platform **CargoTrace** (Global Shipment Visibility & Tracking Platform) sesuai standar spesifikasi `PROJECT_SPEC.md` (Milestones P8 - P12).
 
 ---
 
@@ -124,6 +124,24 @@ Platform CargoTrace menerapkan mesin status (*State Machine*) linier yang ketat 
 | `GET` | `/api/exceptions` | `Bearer Token` | `operator`, `admin` | Ringkasan kendala operasional global (filter: status, severity, exception_type) |
 | `PATCH` | `/api/exceptions/{exception}` | `Bearer Token` | `operator`, `admin` | Mengubah status kendala (`OPEN` &rarr; `INVESTIGATING` &rarr; `RESOLVED`) |
 | `POST` | `/api/shipments/{shipment}/recalculate-eta` | `Bearer Token` | `operator`, `admin` | Menghitung ulang SLA delay atau memperbarui jadwal ETA operasional |
+
+### 4.7 Modul Peta Geospasial & Integrasi Cuaca Eksternal (Milestone P12)
+
+| Method | Endpoint | Proteksi (*Auth*) | Izin Akses (*Policy*) | Deskripsi |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/shipments/{shipment}/weather` | `Bearer Token` | Owner, `operator`, `admin` | Mengambil data kondisi cuaca maritim terkini kargo dari Open-Meteo API |
+
+#### Fitur & Karakteristik Teknis Modul Peta & Cuaca:
+1. **Integrasi Open-Meteo Weather API:**
+   - Mengambil data suhu (`temperature`), kecepatan angin (`wind_speed`), dan kondisi maritim berdasarkan kode WMO internasional.
+   - Penentuan koordinat cerdas: Mengutamakan posisi GPS checkpoint terkini (`latestTrackingEvent`), lalu pelabuhan tujuan (`destination`), atau pelabuhan asal (`origin`).
+2. **Mekanisme Caching 30 Menit:**
+   - Hasil kueri koordinat cuaca disimpan secara otomatis ke dalam `Cache` selama 30 menit dengan kunci `weather_{lat}_{lng}` untuk mencegah *rate limiting* dan menghemat bandwidth.
+3. **Graceful Fallback:**
+   - Jika layanan eksternal mengalami kendala timeout atau jaringan, sistem mengembalikan respon fallback aman (`available: false`, `'Weather data temporarily unavailable'`) tanpa menyebabkan crash atau HTTP 500.
+4. **Peta Interaktif Leaflet.js + OpenStreetMap:**
+   - **Shipment Timeline Route Map:** Pemetaan visual linier rute pelayaran dari asal, titik-titik waypoint checkpoint, hingga tujuan dengan garis putus-putus (*Sky Blue Maritime*).
+   - **Global Fleet Map:** Dashboard visual armada global untuk Operator dan Admin (`GET /fleet-map`), menampilkan sebaran seluruh kargo aktif dunia dengan filter instan (*In Transit*, *Delayed*, *Exceptions*).
 
 ---
 

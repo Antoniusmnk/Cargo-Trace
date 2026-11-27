@@ -218,4 +218,14 @@ class WeatherServiceTest extends TestCase
 
         $response->assertStatus(401);
     }
+
+    public function test_weather_api_endpoint_returns_404_for_non_existent_shipment(): void
+    {
+        $operator = User::where('email', 'operator@cargotrace.com')->firstOrFail();
+        Sanctum::actingAs($operator);
+
+        $response = $this->getJson('/api/shipments/9999/weather');
+
+        $response->assertStatus(404);
+    }
 }
