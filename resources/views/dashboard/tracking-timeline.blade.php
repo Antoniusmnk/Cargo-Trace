@@ -28,6 +28,10 @@
         </script>
     @endif
 
+    <!-- Leaflet.js Interactive Map Assets -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
     <style>
         body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
         .cargo-grid-pattern {
@@ -35,6 +39,20 @@
             background-image: 
                 linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+        .leaflet-popup-content-wrapper {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        .leaflet-popup-tip {
+            background-color: #0f172a !important;
+        }
+        .leaflet-container {
+            background-color: #020617 !important;
+            font-family: inherit;
         }
     </style>
 </head>
@@ -289,6 +307,49 @@
                         </span>
                     </div>
                 @endforeach
+            </div>
+        </div>
+
+        <!-- Interactive Geographic Route & Live Tracking Map Card -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 shadow-xl mb-8 backdrop-blur-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800 mb-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <span>🗺️ Geographic Route & Live Tracking Map</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Pemetaan visual rute pelayaran maritim antar-pelabuhan dengan satelit OpenStreetMap.</p>
+                </div>
+
+                <!-- Live Maritime Weather Badge -->
+                <div class="flex items-center gap-2 flex-wrap text-xs">
+                    @if(isset($weatherData) && $weatherData['available'])
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-950/80 border border-sky-800/60 text-sky-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span><strong>Suhu:</strong> {{ $weatherData['temperature'] }}°C</span>
+                            <span class="text-slate-600">&bull;</span>
+                            <span><strong>Kecepatan Angin:</strong> {{ $weatherData['wind_speed'] }} km/h</span>
+                            <span class="text-slate-600">&bull;</span>
+                            <span class="text-amber-300 font-semibold"><strong>Kondisi:</strong> {{ $weatherData['condition'] }}</span>
+                        </div>
+                    @else
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                            <span><strong>Kondisi Cuaca:</strong> {{ $weatherData['condition'] ?? 'Weather data temporarily unavailable' }}</span>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Kontainer Peta Leaflet -->
+            <div id="shipment-route-map" class="h-96 w-full rounded-xl border border-slate-800 shadow-2xl relative z-0"></div>
+
+            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                <div class="flex items-center gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Origin</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Waypoint / Checkpoints</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Destination</span>
+                </div>
+                <span>Tile Provider: OpenStreetMap Maritime</span>
             </div>
         </div>
 
@@ -867,6 +928,91 @@
         function closeResolveTimelineModal() {
             document.getElementById('resolveTimelineModal')?.classList.add('hidden');
         }
+
+        // Inisialisasi Peta Interaktif Leaflet.js
+        document.addEventListener('DOMContentLoaded', function() {
+            const mapContainer = document.getElementById('shipment-route-map');
+            if (!mapContainer || typeof L === 'undefined') return;
+
+            const mapPoints = @json($mapPoints ?? []);
+
+            const map = L.map('shipment-route-map');
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 18,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors | CargoTrace Visibility'
+            }).addTo(map);
+
+            if (mapPoints && mapPoints.length > 0) {
+                const latLngArray = [];
+
+                mapPoints.forEach((point, index) => {
+                    const latLng = [point.lat, point.lng];
+                    latLngArray.push(latLng);
+
+                    let markerColor = '#0284c7'; // Sky
+                    let fillColor = '#38bdf8';
+                    let radius = 7;
+
+                    if (point.type === 'origin') {
+                        markerColor = '#059669'; // Emerald
+                        fillColor = '#10b981';
+                        radius = 9;
+                    } else if (point.type === 'destination') {
+                        markerColor = '#e11d48'; // Rose
+                        fillColor = '#f43f5e';
+                        radius = 9;
+                    } else if (point.type === 'checkpoint') {
+                        const isLastCheckpoint = (index === mapPoints.length - 2) || (index === mapPoints.length - 1 && point.type !== 'destination');
+                        markerColor = isLastCheckpoint ? '#f59e0b' : '#0284c7';
+                        fillColor = isLastCheckpoint ? '#fbbf24' : '#38bdf8';
+                        radius = isLastCheckpoint ? 8 : 6;
+                    }
+
+                    const marker = L.circleMarker(latLng, {
+                        radius: radius,
+                        color: markerColor,
+                        fillColor: fillColor,
+                        fillOpacity: 0.9,
+                        weight: 2
+                    }).addTo(map);
+
+                    let popupHtml = `<div class="text-xs p-1">
+                        <div class="font-bold text-white mb-1 uppercase tracking-wider text-[11px]">${point.type.toUpperCase()}: ${point.name}</div>`;
+                    
+                    if (point.type === 'origin') {
+                        popupHtml += `<div class="text-slate-300">Waktu Berangkat: <span class="font-semibold text-emerald-400">${point.date}</span></div>`;
+                    } else if (point.type === 'destination') {
+                        popupHtml += `<div class="text-slate-300">Estimasi Tiba (ETA): <span class="font-semibold text-rose-400">${point.eta}</span></div>`;
+                    } else {
+                        popupHtml += `<div class="text-slate-300">Status: <span class="font-semibold text-amber-400">${point.status}</span></div>
+                                      <div class="text-slate-300">Waktu: <span class="text-slate-200">${point.time}</span></div>`;
+                        if (point.desc) {
+                            popupHtml += `<div class="text-slate-400 mt-1 text-[11px]">${point.desc}</div>`;
+                        }
+                    }
+                    popupHtml += `</div>`;
+
+                    marker.bindPopup(popupHtml);
+                });
+
+                if (latLngArray.length > 1) {
+                    const polyline = L.polyline(latLngArray, {
+                        color: '#0284c7', // Sky blue maritime path
+                        weight: 4,
+                        opacity: 0.85,
+                        dashArray: '8, 8'
+                    }).addTo(map);
+
+                    map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+                } else if (latLngArray.length === 1) {
+                    map.setView(latLngArray[0], 10);
+                }
+            } else {
+                // Default fallback view (Maritime hub Jakarta)
+                map.setView([-6.2088, 106.8456], 5);
+            }
+        });
     </script>
 </body>
 </html>

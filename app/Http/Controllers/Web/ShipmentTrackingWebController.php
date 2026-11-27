@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Location;
 use App\Models\Shipment;
 use App\Services\TrackingService;
+use App\Services\WeatherService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,8 @@ class ShipmentTrackingWebController extends Controller
     use AuthorizesRequests;
 
     public function __construct(
-        protected TrackingService $trackingService
+        protected TrackingService $trackingService,
+        protected WeatherService $weatherService
     ) {
     }
 
@@ -48,7 +50,63 @@ class ShipmentTrackingWebController extends Controller
 
         $locations = Location::orderBy('name')->get();
 
-        return view('dashboard.tracking-timeline', compact('shipment', 'timeline', 'allowedNextStatuses', 'locations'));
+        // 1. Ambil data cuaca maritim kargo
+        $weatherData = $this->weatherService->getWeatherForShipment($shipment);
+
+        // 2. Susun titik koordinat rute untuk Leaflet.js mapPoints
+        $mapPoints = [];
+
+        // Titik 1: Origin
+        if ($shipment->origin && $shipment->origin->latitude !== null && $shipment->origin->longitude !== null) {
+            $mapPoints[] = [
+                'type' => 'origin',
+                'name' => $shipment->origin->name,
+                'city' => $shipment->origin->city,
+                'lat' => (float) $shipment->origin->latitude,
+                'lng' => (float) $shipment->origin->longitude,
+                'date' => $shipment->expected_departure
+                    ? \Carbon\Carbon::parse($shipment->expected_departure)->format('d M Y, H:i')
+                    : 'N/A',
+            ];
+        }
+
+        // Titik Checkpoints
+        foreach ($timeline as $event) {
+            if ($event->latitude !== null && $event->longitude !== null) {
+                $mapPoints[] = [
+                    'type' => 'checkpoint',
+                    'name' => $event->location_name,
+                    'lat' => (float) $event->latitude,
+                    'lng' => (float) $event->longitude,
+                    'status' => $event->status,
+                    'time' => \Carbon\Carbon::parse($event->event_time)->format('d M Y, H:i'),
+                    'desc' => $event->description,
+                ];
+            }
+        }
+
+        // Titik Terakhir: Destination
+        if ($shipment->destination && $shipment->destination->latitude !== null && $shipment->destination->longitude !== null) {
+            $mapPoints[] = [
+                'type' => 'destination',
+                'name' => $shipment->destination->name,
+                'city' => $shipment->destination->city,
+                'lat' => (float) $shipment->destination->latitude,
+                'lng' => (float) $shipment->destination->longitude,
+                'eta' => ($shipment->estimated_arrival ?? $shipment->expected_arrival)
+                    ? \Carbon\Carbon::parse($shipment->estimated_arrival ?? $shipment->expected_arrival)->format('d M Y, H:i')
+                    : 'N/A',
+            ];
+        }
+
+        return view('dashboard.tracking-timeline', compact(
+            'shipment',
+            'timeline',
+            'allowedNextStatuses',
+            'locations',
+            'weatherData',
+            'mapPoints'
+        ));
     }
 
     /**
