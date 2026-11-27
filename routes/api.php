@@ -58,4 +58,34 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Maritime Weather Forecast
     Route::get('/shipments/{shipment}/weather', [WeatherApiController::class, 'show'])->name('api.shipments.weather');
+
+    // In-App Notifications
+    Route::get('/notifications', function (\Illuminate\Http\Request $request) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar notifikasi pengguna berhasil diambil.',
+            'data' => $request->user()->notifications()->take(20)->get(),
+            'unread_count' => $request->user()->notifications()->unread()->count(),
+        ]);
+    })->name('api.notifications.index');
+
+    Route::post('/notifications/{notification}/read', function (\Illuminate\Http\Request $request, \App\Models\Notification $notification) {
+        if ($notification->user_id !== $request->user()->id) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+        $notification->markAsRead();
+        return response()->json(['success' => true, 'message' => 'Notifikasi ditandai telah dibaca.']);
+    })->name('api.notifications.read');
+
+    // Audit Logs (Admin Only)
+    Route::get('/audit-logs', function (\Illuminate\Http\Request $request) {
+        if (! $request->user()->isAdmin()) {
+            return response()->json(['success' => false, 'message' => 'Akses Ditolak: Hanya Administrator.'], 403);
+        }
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar audit logs berhasil diambil.',
+            'data' => \App\Models\AuditLog::with('user')->latest('created_at')->paginate(15),
+        ]);
+    })->name('api.audit-logs.index');
 });

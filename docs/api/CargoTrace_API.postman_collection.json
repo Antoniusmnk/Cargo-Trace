@@ -1,8 +1,8 @@
 {
 	"info": {
 		"_postman_id": "cargotrace-api-v2-full",
-		"name": "CargoTrace - Platform API (Milestones P8 - P12)",
-		"description": "Full REST API Collection for CargoTrace Platform: Authentication (Sanctum), Master Data (Carriers & Locations), Shipment Management CRUD, State Machine Tracking, Exception Management, and Maritime Weather & Geospatial API.",
+		"name": "CargoTrace - Platform API (Milestones P8 - P13)",
+		"description": "Full REST API Collection for CargoTrace Platform: Authentication (Sanctum), Master Data (Carriers & Locations), Shipment Management CRUD, State Machine Tracking, Exception Management, Maritime Weather & Geospatial API, In-App Notifications, and Governance Audit Logs.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -906,6 +906,112 @@
 							"path": ["api", "shipments", "9999", "weather"]
 						},
 						"description": "Asserts that requesting weather for a non-existent shipment returns 404 Not Found."
+					}
+				}
+			]
+		},
+		{
+			"name": "06. Notifications & Audit",
+			"description": "In-app notifications for customer cargo alerts and platform governance audit trail.",
+			"item": [
+				{
+					"name": "1. Get User Notifications",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response contains notifications array and unread count\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json).to.have.property('data');",
+									"    pm.expect(json).to.have.property('unread_count');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications"]
+						},
+						"description": "Retrieves the authenticated user's notifications and unread count."
+					}
+				},
+				{
+					"name": "2. Mark Notification as Read",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Response status is 200, 403, or 404 depending on record existence\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/1/read",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "1", "read"]
+						},
+						"description": "Marks a specific notification as read for the authenticated user."
+					}
+				},
+				{
+					"name": "3. Get Global Audit Logs (Admin Only)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK for Admin or 403 for Non-Admin\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+									"});",
+									"if (pm.response.code === 200) {",
+									"    pm.test(\"Audit logs payload contains paginated data\", function () {",
+									"        var json = pm.response.json();",
+									"        pm.expect(json.success).to.be.true;",
+									"        pm.expect(json.data).to.have.property('data');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/audit-logs",
+							"host": ["{{base_url}}"],
+							"path": ["api", "audit-logs"]
+						},
+						"description": "Retrieves system audit logs (Admin only; returns 403 for other roles)."
 					}
 				}
 			]

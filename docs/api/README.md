@@ -1,6 +1,6 @@
 # Dokumentasi REST API CargoTrace & Panduan Postman
 
-Dokumen ini merupakan panduan pengujian dan integrasi endpoint REST API pada platform **CargoTrace** (Global Shipment Visibility & Tracking Platform) sesuai standar spesifikasi `PROJECT_SPEC.md` (Milestones P8 - P12).
+Dokumen ini merupakan panduan pengujian dan integrasi endpoint REST API pada platform **CargoTrace** (Global Shipment Visibility & Tracking Platform) sesuai standar spesifikasi `PROJECT_SPEC.md` (Milestones P8 - P13).
 
 ---
 
@@ -143,6 +143,14 @@ Platform CargoTrace menerapkan mesin status (*State Machine*) linier yang ketat 
    - **Shipment Timeline Route Map:** Pemetaan visual linier rute pelayaran dari asal, titik-titik waypoint checkpoint, hingga tujuan dengan garis putus-putus (*Sky Blue Maritime*).
    - **Global Fleet Map:** Dashboard visual armada global untuk Operator dan Admin (`GET /fleet-map`), menampilkan sebaran seluruh kargo aktif dunia dengan filter instan (*In Transit*, *Delayed*, *Exceptions*).
 
+### 4.8 Modul Notifikasi In-App & Jejak Audit (Milestone P13)
+
+| Method | Endpoint | Proteksi (*Auth*) | Izin Akses (*Policy*) | Deskripsi |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/notifications` | `Bearer Token` | Seluruh Role Terotentikasi | Mengambil daftar notifikasi pengguna beserta jumlah belum dibaca (*unread count*) |
+| `POST` | `/api/notifications/{notification}/read` | `Bearer Token` | Pemilik Notifikasi | Menandai notifikasi spesifik sebagai telah dibaca |
+| `GET` | `/api/audit-logs` | `Bearer Token` | `admin` (Role lain HTTP 403) | Mengambil seluruh jejak audit sistem terpaginasi (*compliance & governance*) |
+
 ---
 
 ## 5. Standar Format Respon JSON
@@ -232,3 +240,66 @@ Sesuai spesifikasi kontrak `PROJECT_SPEC.md` Bagian 3.7, seluruh pertukaran data
 - **HTTP 403 Forbidden:** Customer mencoba membuat shipment, menghapus kargo, atau mengakses kargo customer lain; operator mencoba menghapus kargo `IN_TRANSIT` atau mengubah kargo `DELIVERED`.
 - **HTTP 404 Not Found:** ID shipment tidak ditemukan di database.
 - **HTTP 422 Unprocessable Content:** Validasi input gagal (misal: pelabuhan tujuan sama dengan pelabuhan asal, tanggal tiba sebelum tanggal berangkat, item manifes kosong).
+
+---
+
+## 6. Modul Analitik Dashboard, Search/Filter & Governance (Milestone P13)
+
+### 6.1 Visualisasi Chart.js & Metrik Operasional Aktual
+Dashboard operasional Administrator (`/admin/dashboard`) dan Logistics Operator (`/operator/dashboard`) dilengkapi analitik live tanpa angka statis dummy, didukung oleh `DashboardAnalyticsService`:
+1. **6 Dynamic Operational Metric Cards:**
+   - **Total Shipments:** Total muatan kargo terdaftar (`Shipment::count()`).
+   - **In Transit:** Jumlah kargo aktif dalam pelayaran (`current_status = 'IN_TRANSIT'`).
+   - **Delivered:** Jumlah kargo yang telah tiba di tujuan (`current_status = 'DELIVERED'`).
+   - **Delayed Alerts:** Jumlah kargo yang terdeteksi terlambat (`is_delayed = true`).
+   - **Open Exceptions:** Kendala gangguan operasional yang belum selesai (`status IN ('OPEN', 'INVESTIGATING')`).
+   - **On-Time Delivery Rate (%):** Persentase kepatuhan jadwal berlayar terhadap target SLA.
+2. **2 Grafik Analitik Chart.js:**
+   - **Distribusi Status Siklus Hidup (Doughnut Chart):** Proporsi muatan kargo pada 5 tahap linear State Machine (`CREATED`, `BOOKED`, `PICKED_UP`, `IN_TRANSIT`, `DELIVERED`).
+   - **Volume Kargo per Maskapai Pelayaran (Bar Chart):** Distribusi beban pengiriman kontainer antar maskapai pelayaran logistik (Maersk, MSC, CMA CGM, dsb).
+3. **Urgent Attention Feed:**
+   - Tabel responsif pengiriman kargo berisiko tinggi (mengalami delay atau memiliki exception terbuka), dengan indikator keparahan (*severity badge*), jam keterlambatan, dan tautan langsung ke visual tracking.
+
+### 6.2 Mesin Pencarian Server-Side, Multi-Filter & Sorting
+Halaman pemantauan kargo (`/admin/shipments`, `/operator/shipments`, `/customer/shipments`) kini didukung oleh mesin filtering dan sorting server-side terpadu pada `ShipmentService`:
+- **Pencarian Cerdas Multi-Kolom (`search`):** Menelusuri nomor resi kargo, jenis komoditas kargo, dan nama pelanggan pemilik kargo.
+- **Multi-Parameter Filtering:**
+  - Status siklus (`status`): `CREATED`, `BOOKED`, `PICKED_UP`, `IN_TRANSIT`, `DELIVERED`.
+  - Operator Pelayaran (`carrier_id`): Filter maskapai pengangkut.
+  - Pelabuhan Asal (`origin_id`) & Pelabuhan Tujuan (`destination_id`).
+  - Status Jadwal (`delayed`): `1` (Terlambat) atau `0` (Tepat Waktu).
+  - Rentang Tanggal Keberangkatan (`date_from` & `date_to`).
+- **Server-Side Sorting (`sort_by`):**
+  - `sla_urgent`: Prioritas kargo dengan ETA paling mendesak (`expected_arrival asc`).
+  - `weight_desc`: Muatan kargo berbobot terberat (`total_weight_kg desc`).
+  - `oldest`: Urutan pembuatan terlama (`created_at asc`).
+  - `newest`: Urutan pembuatan terbaru (`created_at desc`).
+- **Preservasi Parameter Paginasi:** Tautan paginasi mempertahankan seluruh query string aktif menggunakan `$shipments->appends(request()->query())->links()`.
+
+### 6.3 Audit Logging & In-App Notification System
+1. **Sistem Jejak Audit (`audit_logs`):**
+   - Mencatat setiap aksi domain penting secara transparan: aktor pengguna, aksi (`STATUS_TRANSITION`, `EXCEPTION_REPORTED`, `EXCEPTION_RESOLVED`, `SHIPMENT_CREATED`), entitas target, rincian nilai sebelum dan sesudah perubahan (JSON *old vs new values*), alamat IP, dan timestamp kejadian.
+   - Halaman khusus Administrator: `GET /admin/audit-logs` dengan otorisasi RBAC ketat (HTTP 403 untuk non-admin).
+2. **Sistem Notifikasi In-App (`notifications`):**
+   - Otomatis mengirimkan pemberitahuan ke pelanggan saat status kargo berubah atau terjadi gangguan/exception pada muatannya.
+   - Komponen lonceng interaktif pada navbar dashboard dengan *badge counter* unread, dropdown notifikasi terbaru, dan fungsi *mark as read*.
+   - Endpoint API:
+     - `GET /api/notifications` (Bearer Token)
+     - `POST /api/notifications/{notification}/read` (Bearer Token)
+     - `GET /api/audit-logs` (Bearer Token, Admin Only)
+
+### 6.4 Matriks Konfirmasi Status 9 Entitas Inti Minimum Database
+Sesuai arsitektur data `PROJECT_SPEC.md`, seluruh 9 entitas inti platform CargoTrace kini telah 100% aktif di basis data:
+
+| No | Entitas Database | Model Eloquent | Tabel MySQL | Status Implementasi | Deskripsi Peran Sistem |
+| :---: | :--- | :--- | :--- | :---: | :--- |
+| 1 | **Users** | `App\Models\User` | `users` | **100% Aktif** | Autentikasi multi-peran (Admin, Operator, Customer), Sanctum tokens, RBAC |
+| 2 | **Carriers** | `App\Models\Carrier` | `carriers` | **100% Aktif** | Data master operator pelayaran maritim internasional (Maersk, MSC, dll) |
+| 3 | **Locations** | `App\Models\Location` | `locations` | **100% Aktif** | Data master pelabuhan laut, bandara, hub logistik, dan koordinat GPS |
+| 4 | **Shipments** | `App\Models\Shipment` | `shipments` | **100% Aktif** | Entitas kargo utama, nomor resi unik, bobot/volume, status, dan target SLA |
+| 5 | **Shipment Items** | `App\Models\ShipmentItem` | `shipment_items` | **100% Aktif** | Rincian manifes kargo, kuantitas item, kode HS internasional, tipe kemasan |
+| 6 | **Tracking Events**| `App\Models\TrackingEvent` | `tracking_events` | **100% Aktif** | Jejak linier State Machine, riwayat status, checkpoint waypoint, dan GPS |
+| 7 | **Shipment Exceptions**| `App\Models\ShipmentException` | `shipment_exceptions` | **100% Aktif** | Pelaporan kendala maritim (cuaca, pabean, kongesti), severitas, dan resolusi |
+| 8 | **Notifications** | `App\Models\Notification` | `notifications` | **100% Aktif** | Notifikasi in-app pelanggan, status update alert, delay/exception alert |
+| 9 | **Audit Logs** | `App\Models\AuditLog` | `audit_logs` | **100% Aktif** | Jejak audit keamanan kepatuhan tata kelola, IP address, state transition trail |
+
