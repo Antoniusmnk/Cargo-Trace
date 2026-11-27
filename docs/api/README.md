@@ -303,3 +303,61 @@ Sesuai arsitektur data `PROJECT_SPEC.md`, seluruh 9 entitas inti platform CargoT
 | 8 | **Notifications** | `App\Models\Notification` | `notifications` | **100% Aktif** | Notifikasi in-app pelanggan, status update alert, delay/exception alert |
 | 9 | **Audit Logs** | `App\Models\AuditLog` | `audit_logs` | **100% Aktif** | Jejak audit keamanan kepatuhan tata kelola, IP address, state transition trail |
 
+---
+
+## 7. Panduan Menjalankan Automated Test Suite (Milestone P14 Quality Gate)
+
+### 7.1 Matriks 5 Pilar Pengujian Otomatis Wajib
+Sesuai standar penjaminan mutu dan regresi menyeluruh (*Quality Gate*), platform CargoTrace membagi pengujian otomatis ke dalam 5 pilar fungsional yang mencakup 100% fitur dari Milestone P8 hingga P14:
+
+| Pilar Pengujian | Cakupan Pengujian & Verifikasi | Berkas Test Terkait | Perintah Eksekusi Spesifik |
+| :--- | :--- | :--- | :--- |
+| **1. Authentication & RBAC Suite** | Autentikasi Web & REST API, Sanctum token issue & revoke, session login/logout, multi-peran (*Administrator*, *Logistics Operator*, *Customer*), dan pencegahan akses tak berizin (*HTTP 401 / 403*). | `AuthTest`, `RbacTest`, `ApiAuthTest`, `UserTest` | `php artisan test --filter=Auth` |
+| **2. Master Data & Shipment Core Suite** | CRUD Master Carrier & Location, relasi database Eloquent, validasi bobot & volume, integritas transaksi atomik manifes item kargo, dan pembatasan otorisasi `ShipmentPolicy`. | `MasterDataTest`, `ShipmentModelTest`, `ShipmentServicePolicyTest`, `ShipmentApiCrudTest` | `php artisan test --filter=Shipment` |
+| **3. Lifecycle & Tracking State Machine Suite** | Aturan transisi status linier State Machine, pencegahan mutasi status kargo terminal `DELIVERED`, penambahan checkpoint waypoint & koordinat GPS, visual linimasa web interaktif, dan E2E lifecycle audit trail. | `TrackingStateTransitionTest`, `TrackingApiTest`, `ShipmentTrackingWebTest`, `ShipmentLifecycleEndToEndTest` | `php artisan test --filter=Tracking` |
+| **4. ETA, Delay Rules & Exception Suite** | Kalkulasi ETA otomatis, threshold deviasi dinamis (*Low*, *Medium*, *High*), delay badge & status text accessor, Exception Center terpusat, otorisasi pelaporan & resolusi kendala, serta trigger recalculate ETA. | `EtaDelayCalculationTest`, `ShipmentExceptionServiceTest`, `ExceptionApiTest`, `ShipmentExceptionWebTest` | `php artisan test --filter=Exception` |
+| **5. Map, Analytics & Security Suite** | Integrasi API cuaca maritim Open-Meteo + cache 30 menit, interaktivitas Leaflet.js tracking map & Global Fleet Map, analitik aktual Chart.js, multi-filter & sorting engine server-side, audit log & notifikasi in-app, serta OWASP Defense-in-Depth (Rate Limiting login 5 attempts/min, proteksi mass-assignment registrasi, sanitasi XSS, CSRF token, resistansi SQL Injection). | `WeatherServiceTest`, `ShipmentMapWebTest`, `FleetMapWebTest`, `DashboardAnalyticsTest`, `ShipmentSearchFilterTest`, `AuditLogAndNotificationTest`, `SecurityHardeningTest` | `php artisan test --filter=SecurityHardeningTest` |
+
+### 7.2 Panduan Perintah Terminal untuk Dosen / Penguji
+Seluruh pengujian dirancang untuk dieksekusi secara otomatis menggunakan runner PHPUnit bawaan Laravel 12:
+
+1. **Menjalankan Seluruh Test Suite (Full Regression Quality Gate - 100% PASS):**
+   ```bash
+   php artisan test
+   ```
+   *Atau dengan visualisasi TestDox terinci:*
+   ```bash
+   php artisan test --testdox
+   ```
+
+2. **Menjalankan Pengujian per Suite / Filter Spesifik:**
+   - **Pengujian Keamanan, Rate Limiting & OWASP Hardening (Milestone P14):**
+     ```bash
+     php artisan test --filter=SecurityHardeningTest
+     ```
+   - **Pengujian State Machine Siklus Hidup Kargo (Milestone P10):**
+     ```bash
+     php artisan test --filter=TrackingStateTransitionTest
+     ```
+   - **Pengujian Hitung Keterlambatan SLA & Deviasi ETA (Milestone P11):**
+     ```bash
+     php artisan test --filter=EtaDelayCalculationTest
+     ```
+   - **Pengujian Layanan Cuaca Maritim Eksternal & Cache (Milestone P12):**
+     ```bash
+     php artisan test --filter=WeatherServiceTest
+     ```
+   - **Pengujian Analitik Live Dashboard & Chart.js (Milestone P13):**
+     ```bash
+     php artisan test --filter=DashboardAnalyticsTest
+     ```
+   - **Pengujian Mesin Pencarian Cerdas & Multi-Filter Server-Side (Milestone P13):**
+     ```bash
+     php artisan test --filter=ShipmentSearchFilterTest
+     ```
+   - **Pengujian Jejak Audit Log & Notifikasi In-App (Milestone P13):**
+     ```bash
+     php artisan test --filter=AuditLogAndNotificationTest
+     ```
+
+

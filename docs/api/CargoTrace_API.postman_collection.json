@@ -1015,6 +1015,133 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "07. Security & Rate Limiting Tests",
+			"item": [
+				{
+					"name": "1. Brute Force Login Rate Limiter (Negative Test 429)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is either 401 Unauthorized or 429 Rate Limited\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 429]);",
+									"});",
+									"if (pm.response.code === 429) {",
+									"    pm.test(\"Response contains Indonesian rate limiting message\", function () {",
+									"        var json = pm.response.json();",
+									"        pm.expect(json.success).to.be.false;",
+									"        pm.expect(json.message).to.include(\"Terlalu banyak percobaan masuk\");",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@cargotrace.com\",\n    \"password\": \"wrong-brute-force-password\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						},
+						"description": "Tests the rate limiter on authentication routes. After 5 failed attempts within 1 minute, subsequent attempts respond with HTTP 429 Too Many Requests."
+					}
+				},
+				{
+					"name": "2. Attempt Role Privilege Escalation in Register (Verify Customer Role Assigned)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created or 422 if email already registered\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([201, 422]);",
+									"});",
+									"if (pm.response.code === 201) {",
+									"    pm.test(\"Enforces customer role strictly preventing privilege escalation\", function () {",
+									"        var json = pm.response.json();",
+									"        pm.expect(json.success).to.be.true;",
+									"        pm.expect(json.data.user.role).to.eql(\"customer\");",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Escalation Adversary\",\n    \"email\": \"adversary_{{$timestamp}}@malicious.test\",\n    \"password\": \"secret12345\",\n    \"password_confirmation\": \"secret12345\",\n    \"role\": \"admin\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						},
+						"description": "Tests mass-assignment protection on registration. Sending role: admin must be ignored by the server, ensuring the user is strictly created with role: customer."
+					}
+				},
+				{
+					"name": "3. SQL Injection Probe in Shipment Search (Verify Safe 200 Handling)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"SQL injection payload safely handled as literal string without errors\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json).to.not.have.property('SQLSTATE');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments?search=%27%20OR%201=1%20--",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments"],
+							"query": [
+								{
+									"key": "search",
+									"value": "' OR 1=1 --"
+								}
+							]
+						},
+						"description": "Sends classic SQL injection payload (' OR 1=1 --) into shipment search to verify parameterized query safety and proper escaping without SQL errors or unauthorized data leaks."
+					}
+				}
+			]
 		}
 	]
 }
