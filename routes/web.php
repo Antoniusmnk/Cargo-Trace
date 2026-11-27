@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Web\FleetMapWebController;
 use App\Http\Controllers\Web\ShipmentExceptionWebController;
 use App\Http\Controllers\Web\ShipmentTrackingWebController;
+use App\Http\Controllers\Web\ShipmentWebController;
 use App\Services\DashboardAnalyticsService;
 use Illuminate\Support\Facades\Route;
 
@@ -70,13 +71,7 @@ Route::prefix('admin')
             ]);
         })->name('dashboard');
 
-        Route::get('/shipments', function () {
-            return view('dashboard.shipments', [
-                'shipments' => \App\Models\Shipment::with(['carrier', 'origin', 'destination', 'customer', 'items'])
-                    ->latest()
-                    ->paginate(10),
-            ]);
-        })->name('shipments');
+        Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments');
 
         Route::get('/carriers', function () {
             return view('dashboard.carriers', [
@@ -105,13 +100,7 @@ Route::prefix('operator')
             ]);
         })->name('dashboard');
 
-        Route::get('/shipments', function () {
-            return view('dashboard.shipments', [
-                'shipments' => \App\Models\Shipment::with(['carrier', 'origin', 'destination', 'customer', 'items'])
-                    ->latest()
-                    ->paginate(10),
-            ]);
-        })->name('shipments');
+        Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments');
 
         Route::get('/carriers', function () {
             return view('dashboard.carriers', [
@@ -135,13 +124,5 @@ Route::prefix('customer')
             return view('dashboard.customer');
         })->name('dashboard');
 
-        Route::get('/shipments', function () {
-            return view('dashboard.shipments', [
-                'shipments' => auth()->user()
-                    ->shipments()
-                    ->with(['carrier', 'origin', 'destination', 'items'])
-                    ->latest()
-                    ->paginate(10),
-            ]);
-        })->name('shipments');
+        Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments');
     });

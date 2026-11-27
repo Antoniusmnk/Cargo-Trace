@@ -101,29 +101,66 @@ class ShipmentService
      */
     public function getPaginatedShipmentsForUser(User $user, array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
-        $query = Shipment::with(['carrier', 'origin', 'destination', 'customer']);
+        $query = Shipment::with(['carrier', 'origin', 'destination', 'customer', 'items']);
 
+        // Role restriction: Customer can only view their own shipments
         if ($user->isCustomer()) {
             $query->where('customer_id', $user->id);
         }
 
+        // Search keyword filter across shipment_number, cargo_type, and customer name
         if (! empty($filters['search'])) {
             $search = trim((string) $filters['search']);
-            $query->where('shipment_number', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('shipment_number', 'like', "%{$search}%")
+                    ->orWhere('cargo_type', 'like', "%{$search}%")
+                    ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$search}%"));
+            });
         }
 
+        // Status filter
         if (! empty($filters['status'])) {
             $query->where('current_status', $filters['status']);
         }
 
+        // Carrier filter
         if (! empty($filters['carrier_id'])) {
             $query->where('carrier_id', $filters['carrier_id']);
         }
 
+        // Origin location filter
+        if (! empty($filters['origin_id'])) {
+            $query->where('origin_id', $filters['origin_id']);
+        }
+
+        // Destination location filter
+        if (! empty($filters['destination_id'])) {
+            $query->where('destination_id', $filters['destination_id']);
+        }
+
+        // Delay filter
         if (isset($filters['delayed']) && $filters['delayed'] !== '') {
             $query->where('is_delayed', filter_var($filters['delayed'], FILTER_VALIDATE_BOOLEAN));
         }
 
-        return $query->latest('created_at')->paginate($perPage);
+        // Date range filter on expected departure
+        if (! empty($filters['date_from'])) {
+            $query->whereDate('expected_departure', '>=', $filters['date_from']);
+        }
+
+        if (! empty($filters['date_to'])) {
+            $query->whereDate('expected_departure', '<=', $filters['date_to']);
+        }
+
+        // Server-side sorting
+        $sortBy = $filters['sort_by'] ?? 'newest';
+        match ($sortBy) {
+            'sla_urgent' => $query->orderBy('expected_arrival', 'asc'),
+            'weight_desc' => $query->orderByDesc('total_weight_kg'),
+            'oldest' => $query->orderBy('created_at', 'asc'),
+            default => $query->latest('created_at'),
+        };
+
+        return $query->paginate($perPage);
     }
 }
