@@ -119,31 +119,31 @@
     <!-- Main Content -->
     <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         
-        <!-- Welcome Hero Banner -->
-        <div class="rounded-2xl bg-gradient-to-r from-cyan-950/40 via-slate-900 to-sky-950/30 border border-cyan-900/40 p-6 sm:p-8 shadow-xl">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div>
-                    <div class="inline-flex items-center gap-2 text-xs font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full mb-3">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                        ROLE: LOGISTICS OPERATOR
+        <!-- Compact Header Banner -->
+        <div class="rounded-xl bg-gradient-to-r from-cyan-950/40 via-slate-900 to-sky-950/30 border border-cyan-900/40 px-5 py-3.5 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">
+                                Logistics Operations Workspace
+                            </h1>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full">
+                                Dispatcher
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Monitoring armada kargo maritim, status kontainer, dan insiden logistik secara real-time.
+                        </p>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                        Logistics Operations Workspace
-                    </h1>
-                    <p class="mt-2 text-sm text-slate-300 max-w-3xl leading-relaxed">
-                        Workspace terpusat untuk memantau performa pengiriman kargo maritim, distribusi status kontainer aktual, volume armada maskapai, serta investigasi insiden penundaan logistik secara real-time.
-                    </p>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <div class="bg-slate-900/80 border border-cyan-800/40 rounded-xl p-4 text-center min-w-[130px]">
-                        <span class="block text-xs uppercase tracking-wider text-slate-400 font-semibold">Tugas Operasional</span>
-                        <span class="block text-base font-extrabold text-cyan-400 mt-1">READY</span>
-                    </div>
-                    <div class="bg-slate-900/80 border border-cyan-800/40 rounded-xl p-4 text-center min-w-[130px]">
-                        <span class="block text-xs uppercase tracking-wider text-slate-400 font-semibold">Otorisasi</span>
-                        <span class="block text-base font-extrabold text-white mt-1">DISPATCHER</span>
-                    </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-950/60 border border-cyan-500/30 text-xs font-semibold text-cyan-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                        Operasional: Ready
+                    </span>
                 </div>
             </div>
         </div>
