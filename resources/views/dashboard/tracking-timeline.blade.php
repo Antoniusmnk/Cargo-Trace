@@ -382,86 +382,86 @@
                         <p class="text-xs text-slate-500 mt-1">Checkpoint pertama akan tampil otomatis saat operator mencatat kejadian.</p>
                     </div>
                 @else
-                    <!-- Vertical Timeline Nodes -->
-                    <div class="relative pl-6 sm:pl-8 border-l-2 border-slate-800 space-y-8 my-4 ml-3 sm:ml-4">
-                        @foreach ($timeline as $index => $event)
-                            @php
-                                $isLatest = $loop->last;
-                                $nodeColorClass = match($event->status) {
-                                    'CREATED' => 'bg-slate-400 border-slate-300 text-slate-950',
-                                    'BOOKED' => 'bg-sky-400 border-sky-300 text-slate-950',
-                                    'PICKED_UP' => 'bg-indigo-400 border-indigo-300 text-white',
-                                    'IN_TRANSIT' => 'bg-amber-400 border-amber-300 text-slate-950',
-                                    'DELIVERED' => 'bg-emerald-400 border-emerald-300 text-slate-950',
-                                    default => 'bg-slate-400 border-slate-300 text-slate-950',
-                                };
-                            @endphp
+                    <!-- Compact Logistics Event Table (DHL / FedEx Style) -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60 mt-4">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[11px] font-semibold">
+                                <tr>
+                                    <th scope="col" class="py-2.5 px-3 whitespace-nowrap">Waktu & Tanggal</th>
+                                    <th scope="col" class="py-2.5 px-3">Status</th>
+                                    <th scope="col" class="py-2.5 px-3">Lokasi / Pelabuhan</th>
+                                    <th scope="col" class="py-2.5 px-3">Catatan & Aktivitas</th>
+                                    <th scope="col" class="py-2.5 px-3 text-right whitespace-nowrap">Petugas & ID</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60 font-normal">
+                                @foreach ($timeline as $index => $event)
+                                    @php
+                                        $isLatest = $loop->last;
+                                        $statusBadgeClass = match($event->status) {
+                                            'CREATED' => 'bg-slate-500/10 text-slate-300 border-slate-500/30',
+                                            'BOOKED' => 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+                                            'PICKED_UP' => 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30',
+                                            'IN_TRANSIT' => 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+                                            'CUSTOMS_HOLD' => 'bg-rose-500/10 text-rose-300 border-rose-500/30',
+                                            'DELIVERED' => 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+                                            default => 'bg-red-500/10 text-red-300 border-red-500/30',
+                                        };
+                                    @endphp
+                                    <tr class="{{ $isLatest ? 'bg-sky-500/10 font-medium' : 'hover:bg-slate-800/30' }} transition">
+                                        <!-- 1. Waktu & Tanggal -->
+                                        <td class="py-2.5 px-3 whitespace-nowrap">
+                                            <div class="font-mono text-slate-200 text-xs">
+                                                {{ \Carbon\Carbon::parse($event->event_time)->translatedFormat('d M Y') }}
+                                            </div>
+                                            <div class="text-[10px] text-slate-500 font-mono">
+                                                {{ \Carbon\Carbon::parse($event->event_time)->format('H:i') }} WIB
+                                            </div>
+                                        </td>
 
-                            <div class="relative group">
-                                <!-- Marker Node Icon on the vertical line -->
-                                <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full {{ $nodeColorClass }} border-2 flex items-center justify-center font-bold text-xs shadow-md transition group-hover:scale-110">
-                                    @if ($event->status === 'DELIVERED')
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    @elseif ($event->status === 'IN_TRANSIT')
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                        </svg>
-                                    @else
-                                        <span class="text-[10px]">{{ $index + 1 }}</span>
-                                    @endif
-                                </div>
-
-                                <!-- Card Content -->
-                                <div class="rounded-xl p-4 sm:p-5 {{ $isLatest ? 'bg-slate-900 border-2 border-sky-500/40 shadow-lg shadow-sky-950/40' : 'bg-slate-950/60 border border-slate-800/80' }} transition">
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border {{ $statusBadgeClass }}">
-                                                {{ $event->status }}
-                                            </span>
-
-                                            @if ($isLatest)
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span>
-                                                    Current Active Checkpoint
+                                        <!-- 2. Status Badge -->
+                                        <td class="py-2.5 px-3 whitespace-nowrap">
+                                            <div class="flex items-center gap-1.5">
+                                                @if($isLatest)
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" title="Checkpoint Aktif"></span>
+                                                @endif
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $statusBadgeClass }}">
+                                                    {{ $event->status }}
                                                 </span>
-                                            @endif
-                                        </div>
+                                            </div>
+                                        </td>
 
-                                        <time class="text-xs font-mono text-slate-400">
-                                            {{ \Carbon\Carbon::parse($event->event_time)->translatedFormat('d M Y, H:i') }} WIB
-                                        </time>
-                                    </div>
+                                        <!-- 3. Lokasi / Pelabuhan -->
+                                        <td class="py-2.5 px-3 whitespace-nowrap">
+                                            <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                <span class="truncate max-w-[180px]" title="{{ $event->location_name }}">{{ $event->location_name }}</span>
+                                            </div>
+                                        </td>
 
-                                    <!-- Location Info -->
-                                    <div class="flex items-center gap-1.5 text-sm font-bold text-white mt-2">
-                                        <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        </svg>
-                                        <span>{{ $event->location_name }}</span>
-                                    </div>
+                                        <!-- 4. Catatan & Aktivitas -->
+                                        <td class="py-2.5 px-3">
+                                            <p class="text-slate-300 text-xs leading-snug">
+                                                {{ $event->description }}
+                                            </p>
+                                        </td>
 
-                                    @if ($event->latitude && $event->longitude)
-                                        <div class="text-[11px] font-mono text-slate-400 mt-1 pl-5">
-                                            GPS: {{ $event->latitude }}, {{ $event->longitude }}
-                                        </div>
-                                    @endif
-
-                                    <!-- Description -->
-                                    <p class="text-xs text-slate-300 leading-relaxed mt-2.5 pl-5">
-                                        {{ $event->description }}
-                                    </p>
-
-                                    <!-- Recorded By Actor -->
-                                    <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 pl-5">
-                                        <span>Dicatat oleh: <strong class="text-slate-400 font-semibold">{{ $event->creator?->name ?? 'System' }}</strong></span>
-                                        <span>ID: #EV-{{ str_pad($event->id, 4, '0', STR_PAD_LEFT) }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
+                                        <!-- 5. Petugas & ID -->
+                                        <td class="py-2.5 px-3 whitespace-nowrap text-right">
+                                            <div class="text-[11px] text-slate-400 font-medium">
+                                                {{ $event->creator?->name ?? 'System' }}
+                                            </div>
+                                            <div class="text-[10px] font-mono text-slate-500">
+                                                #EV-{{ str_pad($event->id, 4, '0', STR_PAD_LEFT) }}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 @endif
 
