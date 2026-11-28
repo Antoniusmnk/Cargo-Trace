@@ -62,74 +62,13 @@
     <div class="fixed inset-0 cargo-grid-pattern pointer-events-none"></div>
     <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-sky-600/10 via-indigo-500/5 to-transparent blur-3xl pointer-events-none"></div>
 
-    <!-- Top Navigation -->
-    <nav class="relative z-20 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <!-- Brand & Navigation Links -->
-                <div class="flex items-center gap-6">
-                    <a href="{{ url('/') }}" class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-sky-600 to-indigo-500 flex items-center justify-center shadow-md shadow-sky-500/20">
-                            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="2" y1="12" x2="22" y2="12" />
-                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                            </svg>
-                        </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-sky-400">gra</span></span>
-                    </a>
+    <!-- Layout Wrapper Samping (Sidebar + Content) -->
+    <div class="flex min-h-screen">
+        @include('partials.sidebar')
 
-                    <!-- Nav Links -->
-                    <div class="hidden md:flex items-center gap-2 text-xs font-semibold">
-                        @php
-                            $dashboardRoute = Auth::user()->isAdmin() ? route('admin.dashboard') : route('operator.dashboard');
-                            $shipmentsRoute = Auth::user()->isAdmin() ? route('admin.shipments') : route('operator.shipments');
-                            $carriersRoute  = Auth::user()->isAdmin() ? route('admin.carriers') : route('operator.carriers');
-                            $locationsRoute = Auth::user()->isAdmin() ? route('admin.locations') : route('operator.locations');
-                        @endphp
-                        <a href="{{ $dashboardRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            &larr; Dashboard
-                        </a>
-                        <a href="{{ $shipmentsRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Daftar Shipments
-                        </a>
-                        <a href="{{ $carriersRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Master Carriers
-                        </a>
-                        <a href="{{ $locationsRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Master Locations
-                        </a>
-                        <a href="{{ route('exceptions.index') }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Exception Center
-                        </a>
-                        <span class="px-3 py-1.5 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/30">
-                            Fleet Map
-                        </span>
-                    </div>
-                </div>
+        <div id="cagra-main-wrapper" class="flex-1 flex flex-col min-w-0 transition-all duration-300 md:pl-64">
+            @include('partials.topbar', ['pageTitle' => 'Global Fleet Visibility Map'])
 
-                <!-- User Profile & Logout -->
-                <div class="flex items-center gap-4">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/10 text-sky-300 border border-sky-500/30">
-                        {{ Auth::user()->role }}
-                    </span>
-
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" 
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition cursor-pointer">
-                            <span>Keluar</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </nav>
 
     <!-- Main Content -->
     <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -241,6 +180,8 @@
             </div>
         </div>
     </footer>
+        </div>
+    </div>
 
     <!-- Leaflet Map Script -->
     <script>

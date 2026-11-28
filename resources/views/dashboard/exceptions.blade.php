@@ -44,72 +44,13 @@
     <div class="fixed inset-0 cargo-grid-pattern pointer-events-none"></div>
     <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] bg-gradient-to-b from-rose-600/10 via-amber-500/5 to-transparent blur-3xl pointer-events-none"></div>
 
-    <!-- Top Navigation -->
-    <nav class="relative z-20 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <!-- Brand & Navigation Links -->
-                <div class="flex items-center gap-6">
-                    <a href="{{ url('/') }}" class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center shadow-md shadow-rose-500/20">
-                            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                        </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-rose-400">gra</span></span>
-                    </a>
+    <!-- Layout Wrapper Samping (Sidebar + Content) -->
+    <div class="flex min-h-screen">
+        @include('partials.sidebar')
 
-                    <!-- Nav Links -->
-                    <div class="hidden md:flex items-center gap-2 text-xs font-semibold">
-                        @php
-                            $dashboardRoute = Auth::user()->isAdmin() ? route('admin.dashboard') : route('operator.dashboard');
-                            $shipmentsRoute = Auth::user()->isAdmin() ? route('admin.shipments') : route('operator.shipments');
-                            $carriersRoute  = Auth::user()->isAdmin() ? route('admin.carriers') : route('operator.carriers');
-                            $locationsRoute = Auth::user()->isAdmin() ? route('admin.locations') : route('operator.locations');
-                        @endphp
-                        <a href="{{ $dashboardRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            &larr; Dashboard
-                        </a>
-                        <a href="{{ $shipmentsRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Daftar Shipments
-                        </a>
-                        <a href="{{ $carriersRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Master Carriers
-                        </a>
-                        <a href="{{ $locationsRoute }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Master Locations
-                        </a>
-                        <span class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-300 border border-rose-500/30">
-                            Exception Center
-                        </span>
-                        <a href="{{ route('fleet-map.index') }}" 
-                           class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                            Fleet Map
-                        </a>
-                    </div>
-                </div>
+        <div id="cagra-main-wrapper" class="flex-1 flex flex-col min-w-0 transition-all duration-300 md:pl-64">
+            @include('partials.topbar', ['pageTitle' => 'Disruption & Exception Center'])
 
-                <!-- User Profile & Logout -->
-                <div class="flex items-center gap-4">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/10 text-rose-300 border border-rose-500/30">
-                        {{ Auth::user()->role }}
-                    </span>
-
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" 
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition cursor-pointer">
-                            <span>Keluar</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </nav>
 
     <!-- Main Content -->
     <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -419,6 +360,8 @@
             </div>
         </div>
     </footer>
+        </div>
+    </div>
 
     <script>
         function openResolveModal(id, resi, excType) {
