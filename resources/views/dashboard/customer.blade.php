@@ -164,8 +164,8 @@
                 <p class="mt-2 text-xs text-slate-400 leading-relaxed">
                     Visualisasi perjalanan kargo dari pelabuhan asal (Origin) ke pelabuhan tujuan (Destination) via Leaflet.js.
                 </p>
-                <div class="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-500 font-medium">
-                    Timeline & Leaflet Ready (P10 & P12)
+                <div class="mt-4 pt-4 border-t border-slate-800 text-xs">
+                    <a href="{{ route('customer.shipments') }}" class="text-sky-400 hover:text-sky-300 font-semibold transition">Lihat Peta & Timeline &rarr;</a>
                 </div>
             </div>
 
@@ -180,8 +180,8 @@
                 <p class="mt-2 text-xs text-slate-400 leading-relaxed">
                     Informasi akurat perkiraan waktu tiba di pelabuhan tujuan beserta notifikasi jika terjadi penundaan jadwal kapal.
                 </p>
-                <div class="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-500 font-medium">
-                    Calculated Delay Engine (P11)
+                <div class="mt-4 pt-4 border-t border-slate-800 text-xs">
+                    <a href="{{ route('customer.shipments', ['delayed' => '1']) }}" class="text-cyan-400 hover:text-cyan-300 font-semibold transition">Pantau Status & Delay &rarr;</a>
                 </div>
             </div>
 
@@ -192,18 +192,21 @@
             <h2 class="text-base font-bold text-white">Lacak Pengiriman Cepat</h2>
             <p class="mt-1 text-xs text-slate-400">Masukkan nomor resi pengiriman atau nomor kontainer untuk melihat status terkini secara langsung.</p>
             
-            <div class="mt-4 max-w-xl flex gap-2">
+            <form action="{{ route('customer.quick_track') }}" method="GET" class="mt-4 max-w-xl flex gap-2">
                 <input type="text" 
+                       name="search"
+                       required
                        placeholder="Contoh: CT-2026-98765 atau MSCU9876543" 
-                       disabled 
-                       class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-400 placeholder-slate-600 cursor-not-allowed">
-                <button type="button" 
-                        disabled 
-                        class="px-5 py-2.5 rounded-xl bg-emerald-600/50 text-white font-semibold text-xs cursor-not-allowed">
-                    Lacak Kargo
+                       class="flex-1 bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition">
+                <button type="submit" 
+                        class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition cursor-pointer shadow-lg shadow-emerald-600/20 flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <span>Lacak Kargo</span>
                 </button>
-            </div>
-            <p class="mt-2 text-[11px] text-slate-500">Fitur pencarian publik & klien akan aktif pada implementasi Milestone P9 & P10.</p>
+            </form>
+            <p class="mt-2 text-[11px] text-slate-400">Pencarian terintegrasi otomatis dengan sistem pelacakan kargo Anda.</p>
         </div>
 
     </main>

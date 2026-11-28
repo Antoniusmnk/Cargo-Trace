@@ -133,4 +133,23 @@ Route::prefix('customer')
         })->name('dashboard');
 
         Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments');
+
+        Route::get('/quick-track', function (\Illuminate\Http\Request $request) {
+            $query = trim((string) $request->input('search'));
+            if (empty($query)) {
+                return redirect()->route('customer.dashboard');
+            }
+
+            // 1. Cek apakah nomor resi/shipment persis sama dengan kargo milik customer yang sedang login
+            $exactShipment = \App\Models\Shipment::where('customer_id', auth()->id())
+                ->where('shipment_number', $query)
+                ->first();
+
+            if ($exactShipment) {
+                return redirect()->route('shipments.tracking.show', $exactShipment);
+            }
+
+            // 2. Jika bukan nomor persis, alihkan ke daftar shipments dengan parameter pencarian
+            return redirect()->route('customer.shipments', ['search' => $query]);
+        })->name('quick_track');
     });
