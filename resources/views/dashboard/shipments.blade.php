@@ -356,16 +356,12 @@
                 <table class="w-full text-left text-xs text-slate-300">
                     <thead class="bg-slate-950/80 border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[11px] font-semibold">
                         <tr>
-                            <th scope="col" class="py-3.5 px-4">No. Resi (Shipment #)</th>
-                            @if(!Auth::user()->isCustomer())
-                                <th scope="col" class="py-3.5 px-4">Customer</th>
-                            @endif
-                            <th scope="col" class="py-3.5 px-4">Carrier</th>
-                            <th scope="col" class="py-3.5 px-4">Rute Pelayaran</th>
-                            <th scope="col" class="py-3.5 px-4">Tipe & Muatan</th>
-                            <th scope="col" class="py-3.5 px-4">Waktu & ETA</th>
-                            <th scope="col" class="py-3.5 px-4">Status</th>
-                            <th scope="col" class="py-3.5 px-4 text-right">Aksi</th>
+                            <th scope="col" class="py-3 px-3">No. Resi</th>
+                            <th scope="col" class="py-3 px-3">{{ Auth::user()->isCustomer() ? 'Carrier' : 'Customer & Carrier' }}</th>
+                            <th scope="col" class="py-3 px-3">Rute & Muatan</th>
+                            <th scope="col" class="py-3 px-3">Waktu & Jadwal</th>
+                            <th scope="col" class="py-3 px-3">Status</th>
+                            <th scope="col" class="py-3 px-3 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-800/80 font-normal">
@@ -382,8 +378,9 @@
                                 };
                             @endphp
                             <tr class="hover:bg-slate-800/40 transition">
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
+                                <!-- Kolom 1: No. Resi -->
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    <div class="flex items-center gap-1.5">
                                         <div class="w-2 h-2 rounded-full bg-sky-400"></div>
                                         <a href="{{ route('shipments.tracking.show', $shipment) }}" 
                                            class="font-mono font-bold text-sky-400 hover:text-sky-300 hover:underline text-xs tracking-wider transition"
@@ -391,72 +388,76 @@
                                             {{ $shipment->shipment_number }}
                                         </a>
                                     </div>
-                                    <span class="text-[10px] text-slate-500 ml-4 block">{{ $shipment->items->count() }} Item Manifest</span>
+                                    <span class="text-[10px] text-slate-500 ml-3.5 block">{{ $shipment->items->count() }} Manifest</span>
                                 </td>
-                                @if(!Auth::user()->isCustomer())
-                                    <td class="py-3.5 px-4 whitespace-nowrap">
-                                        <div class="font-semibold text-slate-200">{{ $shipment->customer?->name ?? 'N/A' }}</div>
-                                        <div class="text-[10px] text-slate-400">{{ $shipment->customer?->email ?? '-' }}</div>
-                                    </td>
-                                @endif
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <div class="font-semibold text-slate-200">{{ $shipment->carrier?->name ?? '-' }}</div>
-                                    <span class="inline-block text-[10px] font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-800/40">
-                                        {{ $shipment->carrier?->code ?? '-' }}
-                                    </span>
+
+                                <!-- Kolom 2: Customer & Carrier -->
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    @if(!Auth::user()->isCustomer())
+                                        <div class="font-semibold text-slate-200 truncate max-w-[170px]" title="{{ $shipment->customer?->name ?? 'N/A' }}">
+                                            {{ $shipment->customer?->name ?? 'N/A' }}
+                                        </div>
+                                        <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                            <span class="font-mono font-bold text-sky-400 bg-sky-950/60 px-1 py-0.2 rounded border border-sky-800/40 text-[9px]">
+                                                {{ $shipment->carrier?->code ?? '-' }}
+                                            </span>
+                                            <span class="truncate max-w-[130px]">{{ $shipment->carrier?->name ?? '-' }}</span>
+                                        </div>
+                                    @else
+                                        <div class="font-semibold text-slate-200">{{ $shipment->carrier?->name ?? '-' }}</div>
+                                        <span class="inline-block text-[10px] font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-800/40 mt-0.5">
+                                            {{ $shipment->carrier?->code ?? '-' }}
+                                        </span>
+                                    @endif
                                 </td>
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <div class="flex items-center gap-1.5 text-xs">
-                                        <span class="font-semibold text-slate-200">{{ $shipment->origin?->city ?? 'Origin' }}</span>
-                                        <span class="text-slate-500">&rarr;</span>
-                                        <span class="font-semibold text-slate-200">{{ $shipment->destination?->city ?? 'Dest' }}</span>
+
+                                <!-- Kolom 3: Rute & Muatan -->
+                                <td class="py-3 px-3">
+                                    <div class="flex items-center gap-1 text-xs font-semibold text-slate-200 whitespace-nowrap">
+                                        <span>{{ $shipment->origin?->city ?? 'Origin' }}</span>
+                                        <span class="text-sky-400">&rarr;</span>
+                                        <span>{{ $shipment->destination?->city ?? 'Dest' }}</span>
+                                        <span class="text-[10px] font-mono text-slate-500 font-normal">({{ $shipment->origin?->code }}&bull;{{ $shipment->destination?->code }})</span>
                                     </div>
-                                    <div class="text-[10px] text-slate-400">
-                                        {{ $shipment->origin?->code }} ({{ $shipment->origin?->country }}) &bull; {{ $shipment->destination?->code }} ({{ $shipment->destination?->country }})
-                                    </div>
-                                </td>
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <div class="font-medium text-slate-200">{{ $shipment->cargo_type }}</div>
-                                    <div class="text-[10px] text-slate-400">
-                                        {{ number_format($shipment->total_weight_kg, 2) }} kg &bull; {{ number_format($shipment->total_volume_cbm, 2) }} cbm
+                                    <div class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[190px]" title="{{ $shipment->cargo_type }}">
+                                        {{ $shipment->cargo_type }} &bull; <span class="text-slate-500">{{ number_format($shipment->total_weight_kg) }} kg</span>
                                     </div>
                                 </td>
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <div class="text-slate-300">
-                                        <span class="text-slate-500">Berangkat:</span> {{ \Carbon\Carbon::parse($shipment->expected_departure)->format('d M Y') }}
-                                    </div>
-                                    <div class="text-slate-300">
+
+                                <!-- Kolom 4: Waktu & Jadwal -->
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    <div class="text-xs text-slate-300">
                                         <span class="text-slate-500">ETA:</span> 
                                         <span class="{{ $shipment->is_delayed ? 'text-amber-400 font-semibold' : 'text-slate-200' }}">
                                             {{ \Carbon\Carbon::parse($shipment->estimated_arrival ?? $shipment->expected_arrival)->format('d M Y') }}
                                         </span>
+                                        <span class="text-[10px] text-slate-500 ml-1">({{ \Carbon\Carbon::parse($shipment->expected_departure)->format('d M') }})</span>
                                     </div>
-                                    @if($shipment->is_delayed)
-                                        <div class="mt-1">
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border {{ $shipment->delay_badge_color }}">
-                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                                </svg>
+                                    <div class="mt-1">
+                                        @if($shipment->is_delayed)
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border {{ $shipment->delay_badge_color }}">
                                                 Delayed (+{{ $shipment->delay_hours }}h) [{{ $shipment->delay_severity }}]
                                             </span>
-                                        </div>
-                                    @else
-                                        <div class="mt-1">
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
-                                                <svg class="w-3 h-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
+                                                <svg class="w-2.5 h-2.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                                 </svg>
                                                 On Schedule
                                             </span>
-                                        </div>
-                                    @endif
+                                        @endif
+                                    </div>
                                 </td>
-                                <td class="py-3.5 px-4 whitespace-nowrap">
+
+                                <!-- Kolom 5: Status -->
+                                <td class="py-3 px-3 whitespace-nowrap">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $statusBadgeClass }}">
                                         {{ $shipment->current_status }}
                                     </span>
                                 </td>
-                                <td class="py-3.5 px-4 whitespace-nowrap text-right">
+
+                                <!-- Kolom 6: Aksi -->
+                                <td class="py-3 px-3 whitespace-nowrap text-right">
                                     <a href="{{ route('shipments.tracking.show', $shipment) }}" 
                                        class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition">
                                         Lacak
@@ -465,13 +466,12 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ Auth::user()->isCustomer() ? 7 : 8 }}" class="py-12 px-4 text-center text-slate-400">
+                                <td colspan="6" class="py-12 px-4 text-center text-slate-400">
                                     <div class="max-w-xs mx-auto">
                                         <svg class="w-8 h-8 text-slate-600 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                         </svg>
-                                        <p class="font-medium text-slate-300">Tidak ada pengiriman kargo yang sesuai filter.</p>
-                                        <p class="text-xs text-slate-500 mt-1">Coba sesuaikan kata kunci pencarian atau reset filter di atas.</p>
+                                        <p class="font-medium">Tidak ada data kargo yang ditemukan.</p>
                                     </div>
                                 </td>
                             </tr>
