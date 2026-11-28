@@ -54,6 +54,10 @@
             background-color: #020617 !important;
             font-family: inherit;
         }
+        /* Dark Maritime Filter untuk OpenStreetMap resmi tanpa watermark & tanpa API key */
+        #global-fleet-map .leaflet-tile {
+            filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
+        }
     </style>
 </head>
 <body class="min-h-full bg-slate-950 text-slate-100 flex flex-col relative selection:bg-sky-500 selection:text-white">
@@ -237,16 +241,38 @@
 
             if (filteredData.length > 0) {
                 filteredData.forEach(item => {
-                    let radius = 8;
-                    if (item.status_level === 'danger') radius = 10;
+                    // Custom Maritime Vessel Marker dengan Radar Glow & Label Kargo
+                    const vesselHtml = `
+                        <div class="relative flex items-center justify-center cursor-pointer group" style="width: 28px; height: 28px;">
+                            <!-- Gelombang Radar Pulse -->
+                            <span class="absolute w-8 h-8 rounded-full animate-ping opacity-35" style="background-color: ${item.pin_color};"></span>
+                            
+                            <!-- Badge Icon Kapal Utama -->
+                            <div class="relative w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-slate-900 transition transform group-hover:scale-125" style="background-color: ${item.pin_color};">
+                                <svg class="w-3.5 h-3.5 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+                                    <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.15" />
+                                    <path d="M12 10V4" />
+                                    <path d="m8 7 4-3 4 3" />
+                                </svg>
+                            </div>
+                            
+                            <!-- Label Nomor Resi Otomatis Mengambang di Sebelah Kapal -->
+                            <div class="absolute left-8 top-1 whitespace-nowrap bg-slate-950/90 text-white border border-slate-700/80 rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold shadow-md pointer-events-none">
+                                ${item.shipment_number}
+                            </div>
+                        </div>
+                    `;
 
-                    const marker = L.circleMarker([item.lat, item.lng], {
-                        radius: radius,
-                        color: item.pin_color,
-                        fillColor: item.pin_color,
-                        fillOpacity: 0.85,
-                        weight: 2
-                    }).addTo(markersGroup);
+                    const shipIcon = L.divIcon({
+                        html: vesselHtml,
+                        className: 'custom-fleet-marker',
+                        iconSize: [28, 28],
+                        iconAnchor: [14, 14],
+                        popupAnchor: [0, -16]
+                    });
+
+                    const marker = L.marker([item.lat, item.lng], { icon: shipIcon }).addTo(markersGroup);
 
                     let delayHtml = '';
                     if (item.is_delayed) {
