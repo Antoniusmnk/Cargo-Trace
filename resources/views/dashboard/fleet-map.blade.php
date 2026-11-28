@@ -308,7 +308,7 @@
                             ${delayHtml}
                             ${exceptionHtml}
                             <div class="mt-3 pt-2 border-t border-slate-800 text-right">
-                                <a href="${item.tracking_url}" target="_blank"
+                                <a href="${item.tracking_url}"
                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition">
                                     <span>Buka Timeline Kargo Ini &rarr;</span>
                                 </a>
