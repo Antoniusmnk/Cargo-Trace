@@ -385,7 +385,11 @@
                                 <td class="py-3.5 px-4 whitespace-nowrap">
                                     <div class="flex items-center gap-2">
                                         <div class="w-2 h-2 rounded-full bg-sky-400"></div>
-                                        <span class="font-mono font-bold text-white text-xs tracking-wider">{{ $shipment->shipment_number }}</span>
+                                        <a href="{{ route('shipments.tracking.show', $shipment) }}" 
+                                           class="font-mono font-bold text-sky-400 hover:text-sky-300 hover:underline text-xs tracking-wider transition"
+                                           title="Buka Pelacakan & Timeline">
+                                            {{ $shipment->shipment_number }}
+                                        </a>
                                     </div>
                                     <span class="text-[10px] text-slate-500 ml-4 block">{{ $shipment->items->count() }} Item Manifest</span>
                                 </td>
@@ -454,11 +458,8 @@
                                 </td>
                                 <td class="py-3.5 px-4 whitespace-nowrap text-right">
                                     <a href="{{ route('shipments.tracking.show', $shipment) }}" 
-                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <span>Pelacakan / Timeline</span>
+                                       class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition">
+                                        Lacak
                                     </a>
                                 </td>
                             </tr>
