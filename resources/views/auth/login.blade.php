@@ -81,7 +81,7 @@
 
     <!-- Switch to Register Link -->
     <div class="mt-6 pt-6 border-t border-slate-800/80 text-center text-xs text-slate-400">
-        Belum memiliki akun CargoTrace?
+        Belum memiliki akun Cagra?
         <a href="{{ route('register') }}" class="font-semibold text-sky-400 hover:text-sky-300 ml-1 transition">
             Daftar Akun Baru &rarr;
         </a>

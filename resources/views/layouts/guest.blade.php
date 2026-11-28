@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Autentikasi' }} — {{ config('app.name', 'CargoTrace') }}</title>
+    <title>{{ $title ?? 'Autentikasi' }} — {{ config('app.name', 'Cagra') }}</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,7 +74,7 @@
 
             <div class="text-left">
                 <span class="text-2xl font-extrabold tracking-tight text-white block">
-                    Cargo<span class="text-sky-400">Trace</span>
+                    Ca<span class="text-sky-400">gra</span>
                 </span>
                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-sky-400/90 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-full">
                     <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
@@ -117,7 +117,7 @@
 
         <!-- Footer -->
         <div class="mt-8 text-center text-xs text-slate-500">
-            &copy; {{ date('Y') }} CargoTrace Platform. All rights reserved.
+            &copy; {{ date('Y') }} Cagra Platform. All rights reserved.
         </div>
     </div>
 

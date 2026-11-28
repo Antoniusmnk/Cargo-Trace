@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Disruption & Exception Control Center — CargoTrace</title>
+    <title>Disruption & Exception Control Center — Cagra</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +56,7 @@
                                 <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
                         </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Cargo<span class="text-rose-400">Trace</span></span>
+                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-rose-400">gra</span></span>
                     </a>
 
                     <!-- Nav Links -->
@@ -413,7 +413,7 @@
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-900 bg-slate-950/80 py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>&copy; {{ date('Y') }} CargoTrace Global Logistics. Seluruh hak cipta dilindungi.</p>
+            <p>&copy; {{ date('Y') }} Cagra Global Logistics. Seluruh hak cipta dilindungi.</p>
             <div class="flex items-center gap-4 text-slate-400">
                 <span>Milestone P11.4: Disruption & Exception Control Center</span>
             </div>

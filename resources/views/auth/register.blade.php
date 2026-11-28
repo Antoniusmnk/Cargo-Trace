@@ -1,4 +1,4 @@
-<x-guest-layout title="Daftar Akun" heading="Buat Akun CargoTrace" subheading="Mulai pantau perjalanan logistik Anda secara real-time">
+<x-guest-layout title="Daftar Akun" heading="Buat Akun Cagra" subheading="Mulai pantau perjalanan logistik Anda secara real-time">
     
     <!-- Role Notification Banner -->
     <div class="mb-5 rounded-xl bg-slate-800/80 border border-slate-700/60 p-3.5 flex items-center gap-3 text-xs text-slate-300">
@@ -119,7 +119,7 @@
 
     <!-- Switch to Login Link -->
     <div class="mt-6 pt-6 border-t border-slate-800/80 text-center text-xs text-slate-400">
-        Sudah memiliki akun CargoTrace?
+        Sudah memiliki akun Cagra?
         <a href="{{ route('login') }}" class="font-semibold text-sky-400 hover:text-sky-300 ml-1 transition">
             Masuk Sekarang &rarr;
         </a>

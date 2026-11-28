@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Audit Logs & Security Trail — CargoTrace</title>
+    <title>Audit Logs & Security Trail — Cagra</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +61,7 @@
                                 <rect x="13" y="11" width="4" height="3" rx="0.5" />
                             </svg>
                         </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Cargo<span class="text-purple-400">Trace</span></span>
+                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-purple-400">gra</span></span>
                     </a>
 
                     <div class="hidden md:flex items-center gap-2 text-xs font-semibold">
@@ -233,7 +233,7 @@
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-900 bg-slate-950/80 py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>&copy; {{ date('Y') }} CargoTrace Global Logistics Platform &bull; Security & Governance</p>
+            <p>&copy; {{ date('Y') }} Cagra Global Logistics Platform &bull; Security & Governance</p>
             <div class="flex items-center gap-4 text-slate-400">
                 <span>Milestone P13.3: Audit Trail & In-App Notifications</span>
             </div>

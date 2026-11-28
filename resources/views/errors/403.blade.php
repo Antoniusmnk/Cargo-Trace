@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>403 - Akses Dilarang | {{ config('app.name', 'CargoTrace') }}</title>
+    <title>403 - Akses Dilarang | {{ config('app.name', 'Cagra') }}</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,7 +73,7 @@
         @endif
 
         <p class="mt-3 text-xs text-slate-500">
-            Akses area ini dibatasi berdasarkan otorisasi peran (RBAC) CargoTrace.
+            Akses area ini dibatasi berdasarkan otorisasi peran (RBAC) Cagra.
         </p>
 
         <!-- Back to Dashboard Button -->
@@ -93,7 +93,7 @@
         </div>
 
         <div class="mt-12 text-xs text-slate-600">
-            &copy; {{ date('Y') }} CargoTrace Platform. All rights reserved.
+            &copy; {{ date('Y') }} Cagra Platform. All rights reserved.
         </div>
     </div>
 

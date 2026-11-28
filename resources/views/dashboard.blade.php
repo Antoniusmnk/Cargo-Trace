@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard — CargoTrace</title>
+    <title>Dashboard — Cagra</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +61,7 @@
                                 <rect x="13" y="11" width="4" height="3" rx="0.5" />
                             </svg>
                         </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Cargo<span class="text-sky-400">Trace</span></span>
+                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-sky-400">gra</span></span>
                     </a>
                     <span class="hidden md:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
                         Portal Operasional
@@ -121,7 +121,7 @@
                         Selamat Datang, {{ Auth::user()->name }}! 👋
                     </h1>
                     <p class="mt-2 text-sm text-slate-400 max-w-2xl leading-relaxed">
-                        Anda telah berhasil masuk ke sistem CargoTrace. Sebagai pengguna dengan peran 
+                        Anda telah berhasil masuk ke sistem Cagra. Sebagai pengguna dengan peran 
                         <span class="font-semibold text-sky-300 uppercase">{{ Auth::user()->role }}</span>, 
                         Anda memiliki hak akses sesuai batas otorisasi platform.
                     </p>
@@ -209,7 +209,7 @@
 
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} CargoTrace Platform. Web Programming 2 — UAS Project.
+        &copy; {{ date('Y') }} Cagra Platform. Web Programming 2 — UAS Project.
     </footer>
 
 </body>

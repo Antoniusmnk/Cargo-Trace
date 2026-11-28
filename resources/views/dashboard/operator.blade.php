@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Operator Workspace — CargoTrace</title>
+    <title>Operator Workspace — Cagra</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@
                                 <rect x="13" y="11" width="4" height="3" rx="0.5" />
                             </svg>
                         </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Cargo<span class="text-cyan-400">Trace</span></span>
+                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-cyan-400">gra</span></span>
                     </a>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
                         <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
@@ -423,7 +423,7 @@
 
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} CargoTrace Platform &bull; Logistics Operations Workspace
+        &copy; {{ date('Y') }} Cagra Platform &bull; Logistics Operations Workspace
     </footer>
 
     <!-- Chart.js Initialization Script -->

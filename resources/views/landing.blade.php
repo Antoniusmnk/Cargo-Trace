@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CargoTrace — Global Shipment Visibility & Tracking Platform</title>
+    <title>Cagra — Global Shipment Visibility & Tracking Platform</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,7 +59,7 @@
                     </svg>
                 </div>
                 <div>
-                    <span class="text-xl font-extrabold tracking-tight text-white">Cargo<span class="text-sky-400">Trace</span></span>
+                    <span class="text-xl font-extrabold tracking-tight text-white">Ca<span class="text-sky-400">gra</span></span>
                     <span class="hidden sm:inline-block ml-2 text-[10px] font-bold uppercase tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-full">Global Visibility</span>
                 </div>
             </div>
@@ -165,7 +165,7 @@
 
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} CargoTrace (Global Shipment Visibility & Tracking Platform). Built for Web Programming 2 UAS.
+        &copy; {{ date('Y') }} Cagra (Global Shipment Visibility & Tracking Platform). Built for Web Programming 2 UAS.
     </footer>
 
 </body>

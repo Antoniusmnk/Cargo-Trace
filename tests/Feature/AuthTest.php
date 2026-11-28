@@ -15,7 +15,7 @@ class AuthTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('CargoTrace');
+        $response->assertSee('Cagra');
     }
 
     public function test_login_screen_can_be_rendered(): void

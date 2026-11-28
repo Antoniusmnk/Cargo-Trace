@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tracking Timeline #{{ $shipment->shipment_number }} — CargoTrace</title>
+    <title>Tracking Timeline #{{ $shipment->shipment_number }} — Cagra</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +79,7 @@
                                 <rect x="13" y="11" width="4" height="3" rx="0.5" />
                             </svg>
                         </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Cargo<span class="text-sky-400">Trace</span></span>
+                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-sky-400">gra</span></span>
                     </a>
 
                     <!-- Nav Links -->
@@ -887,7 +887,7 @@
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-900 bg-slate-950/80 py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>&copy; {{ date('Y') }} CargoTrace Global Logistics. Seluruh hak cipta dilindungi.</p>
+            <p>&copy; {{ date('Y') }} Cagra Global Logistics. Seluruh hak cipta dilindungi.</p>
             <div class="flex items-center gap-4 text-slate-400">
                 <span>Milestone P11.4: Visual Timeline & Exception Management UI</span>
             </div>
@@ -940,7 +940,7 @@
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 18,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors | CargoTrace Visibility'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors | Cagra Visibility'
             }).addTo(map);
 
             if (mapPoints && mapPoints.length > 0) {

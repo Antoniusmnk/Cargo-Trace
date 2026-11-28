@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Master Data Locations — CargoTrace</title>
+    <title>Master Data Locations — Cagra</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +61,7 @@
                                 <rect x="13" y="11" width="4" height="3" rx="0.5" />
                             </svg>
                         </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">Cargo<span class="text-purple-400">Trace</span></span>
+                        <span class="text-lg font-extrabold tracking-tight text-white">Ca<span class="text-purple-400">gra</span></span>
                     </a>
 
                     <!-- Nav Links -->
@@ -169,7 +169,7 @@
 
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} CargoTrace Platform &bull; Geographic Master Data
+        &copy; {{ date('Y') }} Cagra Platform &bull; Geographic Master Data
     </footer>
 
 </body>
