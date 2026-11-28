@@ -327,7 +327,7 @@
                 </div>
                 <h3 class="text-base font-bold text-white">Pencatatan Tracking Event</h3>
                 <p class="mt-2 text-xs text-slate-400 leading-relaxed">
-                    Pencatatan milestone historis kontainer kargo dengan verifikasi urutan waktu (timestamp) dan koordinat GPS pelabuhan.
+                    Pencatatan riwayat kronologis kontainer kargo dengan verifikasi urutan waktu (timestamp) dan koordinat GPS pelabuhan.
                 </p>
                 <div class="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
                     <span class="text-sky-300 font-medium">State Machine Ready</span>

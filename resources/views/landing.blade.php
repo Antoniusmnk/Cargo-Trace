@@ -165,7 +165,7 @@
 
     <!-- Footer -->
     <footer class="relative z-10 border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} Cagra (Global Shipment Visibility & Tracking Platform). Built for Web Programming 2 UAS.
+        &copy; {{ date('Y') }} Cagra (Global Shipment Visibility & Tracking Platform). All rights reserved.
     </footer>
 
 </body>

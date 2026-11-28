@@ -80,7 +80,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Exception & Incident Management &bull; Milestone P11.4</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Exception & Incident Management</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Disruption & Exception Control Center</h1>
                 <p class="text-xs text-slate-400 mt-1 max-w-2xl">
@@ -356,7 +356,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>&copy; {{ date('Y') }} Cagra Global Logistics. Seluruh hak cipta dilindungi.</p>
             <div class="flex items-center gap-4 text-slate-400">
-                <span>Milestone P11.4: Disruption & Exception Control Center</span>
+                <span>Operational Governance</span>
             </div>
         </div>
     </footer>

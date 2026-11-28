@@ -57,7 +57,7 @@
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Master Data Engine &bull; Milestone P9.1</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Master Data Engine</span>
                 <h1 class="text-2xl font-extrabold text-white mt-1">Daftar Operator Pelayaran (Carriers)</h1>
                 <p class="text-xs text-slate-400 mt-1">Operator logistik laut & udara yang terintegrasi pada jaringan pelacakan kargo.</p>
             </div>

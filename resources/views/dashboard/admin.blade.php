@@ -345,7 +345,7 @@
                 </div>
                 <h3 class="text-base font-bold text-white">Audit Log & Keamanan</h3>
                 <p class="mt-2 text-xs text-slate-400 leading-relaxed">
-                    Pencatatan jejak audit sistem: aktor, waktu, IP address, dan aksi modifikasi data penting (Milestone P13).
+                    Pencatatan jejak audit sistem: aktor, waktu, IP address, dan aksi modifikasi data penting.
                 </p>
                 <div class="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-500 font-medium">
                     Security Logging Baseline Ready

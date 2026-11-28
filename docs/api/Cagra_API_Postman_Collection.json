@@ -1,0 +1,1147 @@
+{
+	"info": {
+		"_postman_id": "cargotrace-api-v2-full",
+		"name": "CargoTrace - Platform API (Milestones P8 - P13)",
+		"description": "Full REST API Collection for CargoTrace Platform: Authentication (Sanctum), Master Data (Carriers & Locations), Shipment Management CRUD, State Machine Tracking, Exception Management, Maritime Weather & Geospatial API, In-App Notifications, and Governance Audit Logs.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "01. Authentication",
+			"description": "Public and protected authentication endpoints using Laravel Sanctum.",
+			"item": [
+				{
+					"name": "Register Customer (Self-Service)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    var json = pm.response.json();",
+									"    if (json.data && json.data.token) {",
+									"        pm.environment.set(\"auth_token\", json.data.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"PT Samudera Pratama\",\n    \"email\": \"samudera@example.test\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () { pm.response.to.have.status(200); });",
+									"if (pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@cargotrace.com\",\n    \"password\": \"password\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Operator",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () { pm.response.to.have.status(200); });",
+									"if (pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"operator@cargotrace.com\",\n    \"password\": \"password\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Customer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () { pm.response.to.have.status(200); });",
+									"if (pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"customer@cargotrace.com\",\n    \"password\": \"password\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						}
+					}
+				},
+				{
+					"name": "Get Authenticated User Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.environment.set(\"auth_token\", \"\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "02. Master Data",
+			"description": "Endpoints for Carriers and Locations Master Data.",
+			"item": [
+				{
+					"name": "List Carriers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/carriers",
+							"host": ["{{base_url}}"],
+							"path": ["api", "carriers"]
+						}
+					}
+				},
+				{
+					"name": "Create Carrier (Admin/Operator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"code\": \"HMM\",\n    \"name\": \"Hyundai Merchant Marine\",\n    \"contact_email\": \"support@hmm21.com\",\n    \"phone\": \"+82 2 3706 5114\",\n    \"status\": \"active\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/carriers",
+							"host": ["{{base_url}}"],
+							"path": ["api", "carriers"]
+						}
+					}
+				},
+				{
+					"name": "List Locations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/locations",
+							"host": ["{{base_url}}"],
+							"path": ["api", "locations"]
+						}
+					}
+				},
+				{
+					"name": "Create Location (Admin/Operator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"code\": \"KRPUS\",\n    \"name\": \"Port of Busan\",\n    \"type\": \"port\",\n    \"city\": \"Busan\",\n    \"country\": \"South Korea\",\n    \"latitude\": 35.1028000,\n    \"longitude\": 129.0403000\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/locations",
+							"host": ["{{base_url}}"],
+							"path": ["api", "locations"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "03. Shipments",
+			"description": "Endpoints for Shipment CRUD, Manifest Items, and Filtering.",
+			"item": [
+				{
+					"name": "List Shipments (Paginated + Filtered)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments?page=1&per_page=10&status=CREATED",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments"],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "per_page", "value": "10"},
+								{"key": "status", "value": "CREATED"}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Shipment with Items (Operator/Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () { pm.response.to.have.status(201); });",
+									"if (pm.response.code === 201) {",
+									"    var json = pm.response.json();",
+									"    if (json.data && json.data.id) {",
+									"        pm.environment.set(\"shipment_id\", json.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"customer_id\": 3,\n    \"carrier_id\": 1,\n    \"origin_id\": 1,\n    \"destination_id\": 3,\n    \"cargo_type\": \"Medical Supplies & Diagnostics\",\n    \"expected_departure\": \"2026-12-01 10:00:00\",\n    \"expected_arrival\": \"2026-12-06 18:00:00\",\n    \"estimated_arrival\": \"2026-12-06 18:00:00\",\n    \"notes\": \"Urgent hospital diagnostic cargo\",\n    \"items\": [\n        {\n            \"item_name\": \"Immunoassay Analyzers\",\n            \"quantity\": 25,\n            \"weight_kg\": 1250.00,\n            \"volume_cbm\": 8.50,\n            \"package_type\": \"Crate\",\n            \"hs_code\": \"9027.80\"\n        },\n        {\n            \"item_name\": \"Reagent Kits Pack\",\n            \"quantity\": 100,\n            \"weight_kg\": 400.00,\n            \"volume_cbm\": 3.20,\n            \"package_type\": \"Carton\",\n            \"hs_code\": \"3822.00\"\n        }\n    ]\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments"]
+						}
+					}
+				},
+				{
+					"name": "Get Shipment Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/{{shipment_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "{{shipment_id}}"]
+						}
+					}
+				},
+				{
+					"name": "Update Shipment (Operator/Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"cargo_type\": \"Medical Supplies & Diagnostics (High Priority)\",\n    \"notes\": \"Updated: priority customs clearance required upon arrival.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/{{shipment_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "{{shipment_id}}"]
+						}
+					}
+				},
+				{
+					"name": "Delete Shipment (Operator/Admin - CREATED or BOOKED only)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/{{shipment_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "{{shipment_id}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "04. Tracking & Lifecycle",
+			"description": "Endpoints for Cargo Tracking Timeline and Checkpoint Lifecycle State Machine.",
+			"item": [
+				{
+					"name": "Get Shipment Tracking Timeline",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						},
+						"description": "Retrieves the full chronological milestone events history for a shipment."
+					}
+				},
+				{
+					"name": "1. Transition to BOOKED",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"Shipment status updated to BOOKED\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.data.status).to.eql(\"BOOKED\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"BOOKED\",\n    \"event_time\": \"2026-11-17 10:00:00\",\n    \"location_id\": 1,\n    \"location_name\": \"Tanjung Priok Container Terminal, Jakarta\",\n    \"latitude\": -6.1018800,\n    \"longitude\": 106.8833800,\n    \"description\": \"Carrier slot booking confirmed for voyage.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						},
+						"description": "Lifecycle Step 1: Transition shipment status from CREATED to BOOKED."
+					}
+				},
+				{
+					"name": "2. Transition to PICKED_UP",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"Shipment status updated to PICKED_UP\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.data.status).to.eql(\"PICKED_UP\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"PICKED_UP\",\n    \"event_time\": \"2026-11-17 14:00:00\",\n    \"location_id\": 1,\n    \"location_name\": \"Cakung Container Depot, Jakarta\",\n    \"description\": \"Empty container picked up, stuffed, and sealed with cargo.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						},
+						"description": "Lifecycle Step 2: Transition shipment status from BOOKED to PICKED_UP."
+					}
+				},
+				{
+					"name": "3. Transition to IN_TRANSIT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"Shipment status updated to IN_TRANSIT\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.data.status).to.eql(\"IN_TRANSIT\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"IN_TRANSIT\",\n    \"event_time\": \"2026-11-18 08:00:00\",\n    \"location_id\": 1,\n    \"location_name\": \"Port of Tanjung Priok Berth 102\",\n    \"latitude\": -6.1018800,\n    \"longitude\": 106.8833800,\n    \"description\": \"Vessel loaded and departed from origin port. Voyage underway.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						},
+						"description": "Lifecycle Step 3: Transition shipment status from PICKED_UP to IN_TRANSIT."
+					}
+				},
+				{
+					"name": "4. Transition to DELIVERED",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"Shipment status updated to DELIVERED\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.data.status).to.eql(\"DELIVERED\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"DELIVERED\",\n    \"event_time\": \"2026-11-20 16:00:00\",\n    \"location_id\": 3,\n    \"location_name\": \"Port of Singapore Tanjong Pagar Terminal\",\n    \"latitude\": 1.2644000,\n    \"longitude\": 103.8222000,\n    \"description\": \"Vessel safely berthed. Container discharged and delivered to consignee.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						},
+						"description": "Lifecycle Step 4: Final transition from IN_TRANSIT to DELIVERED (Terminal Status)."
+					}
+				},
+				{
+					"name": "5. Reject Transition After DELIVERED (Negative Test)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 422 Unprocessable Content\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"Error indicates terminal status violation\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.success).to.be.false;",
+									"    pm.expect(json.message).to.include(\"DELIVERED bersifat terminal\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"IN_TRANSIT\",\n    \"event_time\": \"2026-11-21 10:00:00\",\n    \"location_name\": \"High Seas\",\n    \"description\": \"Illegal attempt to reopen a delivered shipment.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						},
+						"description": "Lifecycle Step 5: Negative test asserting that shipments with DELIVERED status cannot transition any further."
+					}
+				}
+			]
+		},
+		{
+			"name": "05. Exceptions & Delay Engine",
+			"description": "Endpoints for Shipment Disruption Exceptions, Severity Management, and Dynamic ETA Recalculation.",
+			"item": [
+				{
+					"name": "1. Get Shipment Exceptions (Customer/Operator)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/exceptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "exceptions"]
+						},
+						"description": "Retrieves all reported disruptions for a shipment, including current delay and severity metrics."
+					}
+				},
+				{
+					"name": "2. Report New Exception with Impact Hours (Operator)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () { pm.response.to.have.status(201); });",
+									"if (pm.response.code === 201) {",
+									"    var json = pm.response.json();",
+									"    if (json.data && json.data.exception && json.data.exception.id) {",
+									"        pm.environment.set(\"exception_id\", json.data.exception.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"exception_type\": \"WEATHER_DELAY\",\n    \"severity\": \"MEDIUM\",\n    \"impact_hours\": 14,\n    \"description\": \"Tropical storm near South China Sea corridor causing vessel slow steaming.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/exceptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "exceptions"]
+						},
+						"description": "Records a disruption exception and automatically adds impact_hours to shipment estimated arrival, recalculating delay severity."
+					}
+				},
+				{
+					"name": "3. Update Exception Status to RESOLVED (Operator)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Exception status updated to RESOLVED\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.data.status).to.eql(\"RESOLVED\");",
+									"    pm.expect(json.data.resolved_at).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"RESOLVED\",\n    \"resolution_notes\": \"Weather cleared. Vessel resumed cruising speed of 18 knots.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/exceptions/{{exception_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "exceptions", "{{exception_id}}"]
+						},
+						"description": "Resolves an active disruption exception, recording resolution notes and timestamp."
+					}
+				},
+				{
+					"name": "4. Recalculate Shipment ETA (Operator)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () { pm.response.to.have.status(200); });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"new_estimated_arrival\": \"2026-11-21 18:00:00\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/recalculate-eta",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "recalculate-eta"]
+						},
+						"description": "Recalculates SLA delay metrics either with an explicit new ETA or based on current database state."
+					}
+				},
+				{
+					"name": "5. Negative Test: Customer Cannot Report Exception (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () { pm.response.to.have.status(403); });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"exception_type\": \"CUSTOMS_HOLD\",\n    \"severity\": \"HIGH\",\n    \"description\": \"Unauthorized customer reporting attempt\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/exceptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "exceptions"]
+						},
+						"description": "Asserts that role customer is strictly forbidden from reporting exceptions."
+					}
+				},
+				{
+					"name": "6. Negative Test: Cannot Mutate Resolved Exception (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 422 Unprocessable Content\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"Message indicates resolved is terminal\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.message).to.include(\"RESOLVED bersifat final\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"OPEN\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/exceptions/3",
+							"host": ["{{base_url}}"],
+							"path": ["api", "exceptions", "3"]
+						},
+						"description": "Asserts that an exception that has been resolved cannot be reopened."
+					}
+				}
+			]
+		},
+		{
+			"name": "06. Maps & External Weather API",
+			"description": "Endpoints for External Maritime Weather Lookups (Open-Meteo Integration with Caching) and Route Mapping.",
+			"item": [
+				{
+					"name": "1. Get Live Marine Weather for Shipment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Weather payload contains condition and temperature\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.weather).to.have.property('condition');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/weather",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "weather"]
+						},
+						"description": "Retrieves real-time maritime weather data (Open-Meteo API) cached for 30 minutes for a shipment based on its active location."
+					}
+				},
+				{
+					"name": "2. Get Marine Weather Unauthorized (Negative Test 401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/weather",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "weather"]
+						},
+						"description": "Asserts that an unauthenticated request without Bearer token is rejected with 401 Unauthorized."
+					}
+				},
+				{
+					"name": "3. Get Marine Weather Non-Existent Shipment (Negative Test 404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 404 Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/9999/weather",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "9999", "weather"]
+						},
+						"description": "Asserts that requesting weather for a non-existent shipment returns 404 Not Found."
+					}
+				}
+			]
+		},
+		{
+			"name": "06. Notifications & Audit",
+			"description": "In-app notifications for customer cargo alerts and platform governance audit trail.",
+			"item": [
+				{
+					"name": "1. Get User Notifications",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response contains notifications array and unread count\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json).to.have.property('data');",
+									"    pm.expect(json).to.have.property('unread_count');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications"]
+						},
+						"description": "Retrieves the authenticated user's notifications and unread count."
+					}
+				},
+				{
+					"name": "2. Mark Notification as Read",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Response status is 200, 403, or 404 depending on record existence\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/1/read",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "1", "read"]
+						},
+						"description": "Marks a specific notification as read for the authenticated user."
+					}
+				},
+				{
+					"name": "3. Get Global Audit Logs (Admin Only)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK for Admin or 403 for Non-Admin\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+									"});",
+									"if (pm.response.code === 200) {",
+									"    pm.test(\"Audit logs payload contains paginated data\", function () {",
+									"        var json = pm.response.json();",
+									"        pm.expect(json.success).to.be.true;",
+									"        pm.expect(json.data).to.have.property('data');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/audit-logs",
+							"host": ["{{base_url}}"],
+							"path": ["api", "audit-logs"]
+						},
+						"description": "Retrieves system audit logs (Admin only; returns 403 for other roles)."
+					}
+				}
+			]
+		},
+		{
+			"name": "07. Security & Rate Limiting Tests",
+			"item": [
+				{
+					"name": "1. Brute Force Login Rate Limiter (Negative Test 429)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is either 401 Unauthorized or 429 Rate Limited\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 429]);",
+									"});",
+									"if (pm.response.code === 429) {",
+									"    pm.test(\"Response contains Indonesian rate limiting message\", function () {",
+									"        var json = pm.response.json();",
+									"        pm.expect(json.success).to.be.false;",
+									"        pm.expect(json.message).to.include(\"Terlalu banyak percobaan masuk\");",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@cargotrace.com\",\n    \"password\": \"wrong-brute-force-password\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						},
+						"description": "Tests the rate limiter on authentication routes. After 5 failed attempts within 1 minute, subsequent attempts respond with HTTP 429 Too Many Requests."
+					}
+				},
+				{
+					"name": "2. Attempt Role Privilege Escalation in Register (Verify Customer Role Assigned)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created or 422 if email already registered\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([201, 422]);",
+									"});",
+									"if (pm.response.code === 201) {",
+									"    pm.test(\"Enforces customer role strictly preventing privilege escalation\", function () {",
+									"        var json = pm.response.json();",
+									"        pm.expect(json.success).to.be.true;",
+									"        pm.expect(json.data.user.role).to.eql(\"customer\");",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Content-Type", "value": "application/json", "type": "text"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Escalation Adversary\",\n    \"email\": \"adversary_{{$timestamp}}@malicious.test\",\n    \"password\": \"secret12345\",\n    \"password_confirmation\": \"secret12345\",\n    \"role\": \"admin\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						},
+						"description": "Tests mass-assignment protection on registration. Sending role: admin must be ignored by the server, ensuring the user is strictly created with role: customer."
+					}
+				},
+				{
+					"name": "3. SQL Injection Probe in Shipment Search (Verify Safe 200 Handling)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"SQL injection payload safely handled as literal string without errors\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json).to.not.have.property('SQLSTATE');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json", "type": "text"},
+							{"key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments?search=%27%20OR%201=1%20--",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments"],
+							"query": [
+								{
+									"key": "search",
+									"value": "' OR 1=1 --"
+								}
+							]
+						},
+						"description": "Sends classic SQL injection payload (' OR 1=1 --) into shipment search to verify parameterized query safety and proper escaping without SQL errors or unauthorized data leaks."
+					}
+				}
+			]
+		}
+	]
+}

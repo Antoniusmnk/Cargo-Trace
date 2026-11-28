@@ -56,7 +56,7 @@
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Master Data Engine &bull; Milestone P9.1</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Master Data Engine</span>
                 <h1 class="text-2xl font-extrabold text-white mt-1">Daftar Titik Pelabuhan & Hub Logistik (Locations)</h1>
                 <p class="text-xs text-slate-400 mt-1">Titik asal (Origin) dan tujuan (Destination) pengiriman global beserta koordinat peta Leaflet.</p>
             </div>

@@ -66,7 +66,7 @@
                         Client Shipment Portal
                     </h1>
                     <p class="mt-2 text-sm text-slate-300 max-w-3xl leading-relaxed">
-                        Portal pelacakan mandiri kargo dan kontainer pengiriman Anda. Pantau timeline milestone secara real-time, estimasi kedatangan (ETA), serta rute pelayaran kapal pada peta interaktif.
+                        Portal pelacakan mandiri kargo dan kontainer pengiriman Anda. Pantau linimasa perjalanan secara real-time, estimasi kedatangan (ETA), serta rute pelayaran kapal pada peta interaktif.
                     </p>
                 </div>
 

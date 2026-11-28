@@ -314,7 +314,7 @@
                             </svg>
                             <span>Linimasa Perjalanan Kargo (Tracking Events)</span>
                         </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Catatan milestone kronologis terverifikasi dari pelabuhan asal hingga tujuan.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Catatan linimasa kronologis terverifikasi dari pelabuhan asal hingga tujuan.</p>
                     </div>
                     <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
                         {{ $timeline->count() }} Checkpoint
@@ -326,7 +326,7 @@
                         <svg class="w-10 h-10 mx-auto text-slate-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                         </svg>
-                        <p class="font-medium text-slate-300 text-sm">Belum ada riwayat milestone kargo.</p>
+                        <p class="font-medium text-slate-300 text-sm">Belum ada riwayat pelacakan kargo.</p>
                         <p class="text-xs text-slate-500 mt-1">Checkpoint pertama akan tampil otomatis saat operator mencatat kejadian.</p>
                     </div>
                 @else
@@ -837,7 +837,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>&copy; {{ date('Y') }} Cagra Global Logistics. Seluruh hak cipta dilindungi.</p>
             <div class="flex items-center gap-4 text-slate-400">
-                <span>Milestone P11.4: Visual Timeline & Exception Management UI</span>
+                <span>Visual Timeline & Exception Management</span>
             </div>
         </div>
     </footer>

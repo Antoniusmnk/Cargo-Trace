@@ -184,7 +184,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>&copy; {{ date('Y') }} Cagra Global Logistics Platform &bull; Security & Governance</p>
             <div class="flex items-center gap-4 text-slate-400">
-                <span>Milestone P13.3: Audit Trail & In-App Notifications</span>
+                <span>Security & Compliance Trail</span>
             </div>
         </div>
     </footer>
