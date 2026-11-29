@@ -170,7 +170,7 @@ The architectural diagrams are available in the repository:
 
 1. **Clone the Repository:**
    ```bash
-   git clone https://github.com/your-username/cargo-trace.git "Cargo Trace"
+   git clone https://github.com/Antoniusmnk/Cargo-Trace.git "Cargo Trace"
    cd "Cargo Trace"
    ```
 
@@ -237,7 +237,7 @@ The database seeder automatically initializes three pre-configured accounts repr
 CargoTrace provides a complete RESTful API authenticated via Laravel Sanctum Bearer tokens.
 
 ### 6.1 Artifacts Provided
-* **Full Platform Postman Collection:** [`docs/api/CargoTrace_API.postman_collection.json`](docs/api/CargoTrace_API.postman_collection.json)  
+* **Full Platform Postman Collection:** [`docs/api/Cagra_API_Postman_Collection.json`](docs/api/Cagra_API_Postman_Collection.json) (also mirrored as `docs/api/CargoTrace_API.postman_collection.json`)  
   *Covers 7 modular folders: Authentication, Master Data, Shipments CRUD, Tracking & State Machine, Maps & Weather, Notifications & Audit, and Security & Rate Limiting.*
 * **Environment Configuration:** [`docs/api/CargoTrace_Local.postman_environment.json`](docs/api/CargoTrace_Local.postman_environment.json)
 * **API Documentation Guide:** [`docs/api/README.md`](docs/api/README.md)
