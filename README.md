@@ -2,6 +2,7 @@
 
 > **A resilient logistics tracking, status state machine, delay intelligence, and geospatial visibility platform.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Railway.app-00C7B7?style=for-the-badge&logo=railway&logoColor=white)](https://cargo-trace-production.up.railway.app)
 [![Laravel 12](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
 [![MySQL 8+](https://img.shields.io/badge/MySQL-8.x-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://mysql.com)
@@ -11,6 +12,19 @@
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.x-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
 [![Automated Tests](https://img.shields.io/badge/Automated_Tests-100%25_Passing-brightgreen?style=for-the-badge&logo=githubactions&logoColor=white)](#7-automated-test-suite-execution)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](#9-attributions--license)
+
+---
+
+### 🌐 Live Production Deployment
+* **Live Public URL:** [https://cargo-trace-production.up.railway.app](https://cargo-trace-production.up.railway.app)
+* **Cloud Platform:** Railway.app (PaaS + Managed MySQL 8)
+
+#### Demo Access Credentials:
+| Role | Email | Password | Access Scope |
+| :--- | :--- | :--- | :--- |
+| **System Administrator** | `admin@cargotrace.com` | `password` | Full system audit logs, user management, and exception resolution |
+| **Logistics Operator** | `operator@cargotrace.com` | `password` | Shipment operations, checkpoint logging, and Global Fleet Map |
+| **Importer Customer** | `customer@cargotrace.com` | `password` | Consignee portal, quick shipment search, and tracking timeline |
 
 ---
 
