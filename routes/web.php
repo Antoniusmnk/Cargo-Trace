@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Web\AuditLogWebController;
+use App\Http\Controllers\Web\CarrierWebController;
 use App\Http\Controllers\Web\FleetMapWebController;
+use App\Http\Controllers\Web\LocationWebController;
 use App\Http\Controllers\Web\NotificationWebController;
 use App\Http\Controllers\Web\ShipmentExceptionWebController;
 use App\Http\Controllers\Web\ShipmentTrackingWebController;
@@ -78,18 +80,18 @@ Route::prefix('admin')
         })->name('dashboard');
 
         Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments');
+        Route::post('/shipments', [ShipmentWebController::class, 'store'])->name('shipments.store');
 
-        Route::get('/carriers', function () {
-            return view('dashboard.carriers', [
-                'carriers' => \App\Models\Carrier::orderBy('name')->get(),
-            ]);
-        })->name('carriers');
+        Route::get('/carriers', [CarrierWebController::class, 'index'])->name('carriers');
+        Route::post('/carriers', [CarrierWebController::class, 'store'])->name('carriers.store');
+        Route::put('/carriers/{carrier}', [CarrierWebController::class, 'update'])->name('carriers.update');
+        Route::patch('/carriers/{carrier}/toggle-status', [CarrierWebController::class, 'toggleStatus'])->name('carriers.toggle-status');
+        Route::delete('/carriers/{carrier}', [CarrierWebController::class, 'destroy'])->name('carriers.destroy');
 
-        Route::get('/locations', function () {
-            return view('dashboard.locations', [
-                'locations' => \App\Models\Location::orderBy('name')->get(),
-            ]);
-        })->name('locations');
+        Route::get('/locations', [LocationWebController::class, 'index'])->name('locations');
+        Route::post('/locations', [LocationWebController::class, 'store'])->name('locations.store');
+        Route::put('/locations/{location}', [LocationWebController::class, 'update'])->name('locations.update');
+        Route::delete('/locations/{location}', [LocationWebController::class, 'destroy'])->name('locations.destroy');
 
         Route::get('/audit-logs', [AuditLogWebController::class, 'index'])->name('audit-logs');
     });
@@ -109,18 +111,10 @@ Route::prefix('operator')
         })->name('dashboard');
 
         Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments');
+        Route::post('/shipments', [ShipmentWebController::class, 'store'])->name('shipments.store');
 
-        Route::get('/carriers', function () {
-            return view('dashboard.carriers', [
-                'carriers' => \App\Models\Carrier::orderBy('name')->get(),
-            ]);
-        })->name('carriers');
-
-        Route::get('/locations', function () {
-            return view('dashboard.locations', [
-                'locations' => \App\Models\Location::orderBy('name')->get(),
-            ]);
-        })->name('locations');
+        Route::get('/carriers', [CarrierWebController::class, 'index'])->name('carriers');
+        Route::get('/locations', [LocationWebController::class, 'index'])->name('locations');
     });
 
 // Customer Route Group

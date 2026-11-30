@@ -54,6 +54,36 @@
     <!-- Main Content -->
     <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         
+        <!-- Flash Alerts -->
+        @if (session('success'))
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-center gap-3 shadow-lg">
+                <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-xs font-semibold">{{ session('success') }}</span>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-center gap-3 shadow-lg">
+                <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-xs font-semibold">{{ session('error') }}</span>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs shadow-lg">
+                <div class="font-bold mb-1">Terdapat kesalahan pengisian data pengiriman:</div>
+                <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <!-- Header Section -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -71,6 +101,15 @@
                 <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300">
                     Total: {{ $shipments->total() }} Pengiriman
                 </span>
+                @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
+                    <button type="button" onclick="openCreateShipmentModal()"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold tracking-wide transition shadow-lg shadow-sky-600/25">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Buat Kargo Baru
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -419,6 +458,201 @@
             </footer>
         </div>
     </div>
+
+    <!-- Modal: Buat Kargo / Shipment Baru -->
+    @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
+        <div id="createShipmentModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
+            <div class="relative w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-5 my-8">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-400 border border-sky-500/20">Operational Dispatch</span>
+                            <span class="text-xs text-slate-500 font-mono">Resi Otomatis</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mt-1">Buat Pengiriman Kargo Baru</h3>
+                        <p class="text-xs text-slate-400">Daftarkan muatan kargo baru dan tentukan rute pelabuhan serta manifest barang.</p>
+                    </div>
+                    <button type="button" onclick="closeCreateShipmentModal()" class="text-slate-400 hover:text-white transition">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                @php
+                    $storeRoute = Auth::user()->isAdmin() ? route('admin.shipments.store') : route('operator.shipments.store');
+                @endphp
+
+                <form method="POST" action="{{ $storeRoute }}" class="space-y-5">
+                    @csrf
+
+                    <!-- Bagian 1: Rute & Mitra Pengiriman -->
+                    <div class="space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                            1. Rute & Mitra Logistik
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="create_customer_id" class="block text-xs font-semibold text-slate-300 mb-1.5">Customer Pemilik Kargo <span class="text-rose-400">*</span></label>
+                                <select id="create_customer_id" name="customer_id" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                                    <option value="">-- Pilih Customer --</option>
+                                    @foreach($customers as $c)
+                                        <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->email }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="create_carrier_id" class="block text-xs font-semibold text-slate-300 mb-1.5">Operator Kapal / Carrier <span class="text-rose-400">*</span></label>
+                                <select id="create_carrier_id" name="carrier_id" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                                    <option value="">-- Pilih Operator Aktif --</option>
+                                    @foreach($carriers as $cr)
+                                        <option value="{{ $cr->id }}">{{ $cr->name }} ({{ $cr->code }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="create_origin_id" class="block text-xs font-semibold text-slate-300 mb-1.5">Pelabuhan Asal (Origin) <span class="text-rose-400">*</span></label>
+                                <select id="create_origin_id" name="origin_id" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                                    <option value="">-- Pilih Pelabuhan Asal --</option>
+                                    @foreach($locations as $loc)
+                                        <option value="{{ $loc->id }}">{{ $loc->name }} ({{ $loc->code }} - {{ $loc->city }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="create_destination_id" class="block text-xs font-semibold text-slate-300 mb-1.5">Pelabuhan Tujuan (Destination) <span class="text-rose-400">*</span></label>
+                                <select id="create_destination_id" name="destination_id" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                                    <option value="">-- Pilih Pelabuhan Tujuan --</option>
+                                    @foreach($locations as $loc)
+                                        <option value="{{ $loc->id }}">{{ $loc->name }} ({{ $loc->code }} - {{ $loc->city }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="create_cargo_type" class="block text-xs font-semibold text-slate-300 mb-1.5">Kategori Muatan (Cargo Type) <span class="text-rose-400">*</span></label>
+                            <input type="text" id="create_cargo_type" name="cargo_type" required maxlength="255" placeholder="Contoh: Electronics, Consumer Goods, Automotive Parts"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="create_departure" class="block text-xs font-semibold text-slate-300 mb-1.5">Jadwal Keberangkatan (ETD) <span class="text-rose-400">*</span></label>
+                                <input type="datetime-local" id="create_departure" name="expected_departure" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                            </div>
+
+                            <div>
+                                <label for="create_arrival" class="block text-xs font-semibold text-slate-300 mb-1.5">Estimasi Tiba (ETA) <span class="text-rose-400">*</span></label>
+                                <input type="datetime-local" id="create_arrival" name="expected_arrival" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="create_notes" class="block text-xs font-semibold text-slate-300 mb-1.5">Catatan Operasional (Opsional)</label>
+                            <textarea id="create_notes" name="notes" rows="2" placeholder="Instruksi penanganan khusus atau nomor referensi internal..."
+                                class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Bagian 2: Manifest Barang Kargo -->
+                    <div class="space-y-3 pt-3 border-t border-slate-800">
+                        <div class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                            2. Manifest Barang Kargo (Cargo Item)
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label for="create_item_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Barang / Deskripsi Muatan <span class="text-rose-400">*</span></label>
+                                <input type="text" id="create_item_name" name="item_name" required maxlength="255" placeholder="Contoh: Server Hardware & Network Switches"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
+                            </div>
+
+                            <div>
+                                <label for="create_package_type" class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe Kemasan <span class="text-rose-400">*</span></label>
+                                <input type="text" id="create_package_type" name="package_type" required maxlength="100" placeholder="Pallet, Box, Crate, Drum"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label for="create_quantity" class="block text-xs font-semibold text-slate-300 mb-1.5">Jumlah Koli / Unit <span class="text-rose-400">*</span></label>
+                                <input type="number" id="create_quantity" name="quantity" required min="1" value="1"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                            </div>
+
+                            <div>
+                                <label for="create_weight" class="block text-xs font-semibold text-slate-300 mb-1.5">Berat Kargo (kg) <span class="text-rose-400">*</span></label>
+                                <input type="number" step="any" id="create_weight" name="weight_kg" required min="0" placeholder="Contoh: 1250.00"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                            </div>
+
+                            <div>
+                                <label for="create_volume" class="block text-xs font-semibold text-slate-300 mb-1.5">Volume (CBM) <span class="text-rose-400">*</span></label>
+                                <input type="number" step="any" id="create_volume" name="volume_cbm" required min="0" placeholder="Contoh: 4.50"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="create_hs_code" class="block text-xs font-semibold text-slate-300 mb-1.5">Kode HS Bea Cukai (Opsional)</label>
+                            <input type="text" id="create_hs_code" name="hs_code" maxlength="50" placeholder="Contoh: 8471.50"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 font-mono">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                        <button type="button" onclick="closeCreateShipmentModal()"
+                            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow-lg shadow-sky-600/25">
+                            Terbitkan Kargo Baru
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            function openCreateShipmentModal() {
+                // Set default departure to now and arrival to 7 days from now
+                const now = new Date();
+                const depString = now.toISOString().slice(0, 16);
+                
+                const sevenDaysLater = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000));
+                const arrString = sevenDaysLater.toISOString().slice(0, 16);
+
+                const depInput = document.getElementById('create_departure');
+                const arrInput = document.getElementById('create_arrival');
+
+                if (depInput && !depInput.value) depInput.value = depString;
+                if (arrInput && !arrInput.value) arrInput.value = arrString;
+
+                document.getElementById('createShipmentModal').classList.remove('hidden');
+            }
+
+            function closeCreateShipmentModal() {
+                document.getElementById('createShipmentModal').classList.add('hidden');
+            }
+        </script>
+    @endif
 
 </body>
 </html>
