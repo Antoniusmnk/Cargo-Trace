@@ -219,144 +219,169 @@
 
     <!-- Modal 1: Tambah Operator Baru -->
     @if(Auth::user()->isAdmin())
-        <div id="createCarrierModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
-            <div class="relative w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Tambah Operator Baru</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Daftarkan operator kapal, pesawat, atau kargo darat baru ke dalam sistem.</p>
+        <div id="createCarrierModal" 
+             class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 p-3 sm:p-6 transition-opacity"
+             onclick="if(event.target === this) closeCreateCarrierModal()">
+            <div class="min-h-full flex items-start justify-center py-6 sm:py-10">
+                <div class="relative w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden"
+                     onclick="event.stopPropagation()">
+                    
+                    <!-- Fixed Header -->
+                    <div class="flex items-center justify-between border-b border-slate-800 px-6 py-4 bg-slate-950/50">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Tambah Operator Baru</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Daftarkan operator kapal, pesawat, atau kargo darat baru ke dalam sistem.</p>
+                        </div>
+                        <button type="button" onclick="closeCreateCarrierModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-                    <button type="button" onclick="closeCreateCarrierModal()" class="text-slate-400 hover:text-white transition">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+
+                    <form method="POST" action="{{ route('admin.carriers.store') }}">
+                        @csrf
+                        
+                        <div class="p-6 space-y-4">
+                            <div>
+                                <label for="create_code" class="block text-xs font-semibold text-slate-300 mb-1.5">Kode Operator (Unik) <span class="text-rose-400">*</span></label>
+                                <input type="text" id="create_code" name="code" required maxlength="50" placeholder="Contoh: EVERGREEN, MAEU, ONE"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 font-mono uppercase">
+                            </div>
+
+                            <div>
+                                <label for="create_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Operator / Maskapai <span class="text-rose-400">*</span></label>
+                                <input type="text" id="create_name" name="name" required maxlength="255" placeholder="Contoh: Evergreen Marine Corporation"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="create_email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Kontak</label>
+                                    <input type="email" id="create_email" name="contact_email" placeholder="ops@evergreen.com"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label for="create_phone" class="block text-xs font-semibold text-slate-300 mb-1.5">Nomor Telepon</label>
+                                    <input type="text" id="create_phone" name="phone" placeholder="+62-21-5550199"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="create_status" class="block text-xs font-semibold text-slate-300 mb-1.5">Status Awal</label>
+                                <select id="create_status" name="status"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-purple-500">
+                                    <option value="active" selected>ACTIVE (Aktif & dapat dipilih untuk kargo)</option>
+                                    <option value="inactive">INACTIVE (Nonaktif sementara)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Fixed Footer -->
+                        <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-800 bg-slate-950/60">
+                            <button type="button" onclick="closeCreateCarrierModal()"
+                                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow-lg shadow-purple-600/25">
+                                Simpan Operator
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <form method="POST" action="{{ route('admin.carriers.store') }}" class="space-y-4">
-                    @csrf
-                    <div>
-                        <label for="create_code" class="block text-xs font-semibold text-slate-300 mb-1.5">Kode Operator (Unik) <span class="text-rose-400">*</span></label>
-                        <input type="text" id="create_code" name="code" required maxlength="50" placeholder="Contoh: EVERGREEN, MAEU, ONE"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 font-mono uppercase">
-                    </div>
-
-                    <div>
-                        <label for="create_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Operator / Maskapai <span class="text-rose-400">*</span></label>
-                        <input type="text" id="create_name" name="name" required maxlength="255" placeholder="Contoh: Evergreen Marine Corporation"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="create_email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Kontak</label>
-                            <input type="email" id="create_email" name="contact_email" placeholder="ops@evergreen.com"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
-                        </div>
-                        <div>
-                            <label for="create_phone" class="block text-xs font-semibold text-slate-300 mb-1.5">Nomor Telepon</label>
-                            <input type="text" id="create_phone" name="phone" placeholder="+62-21-5550199"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="create_status" class="block text-xs font-semibold text-slate-300 mb-1.5">Status Awal</label>
-                        <select id="create_status" name="status"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-purple-500">
-                            <option value="active" selected>ACTIVE (Aktif & dapat dipilih untuk kargo)</option>
-                            <option value="inactive">INACTIVE (Nonaktif sementara)</option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                        <button type="button" onclick="closeCreateCarrierModal()"
-                            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
-                            Batal
-                        </button>
-                        <button type="submit"
-                            class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow-lg shadow-purple-600/25">
-                            Simpan Operator
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
 
         <!-- Modal 2: Edit Operator -->
-        <div id="editCarrierModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
-            <div class="relative w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Edit Data Operator</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Perbarui informasi kontak atau status operasional operator.</p>
+        <div id="editCarrierModal" 
+             class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 p-3 sm:p-6 transition-opacity"
+             onclick="if(event.target === this) closeEditCarrierModal()">
+            <div class="min-h-full flex items-start justify-center py-6 sm:py-10">
+                <div class="relative w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden"
+                     onclick="event.stopPropagation()">
+                    
+                    <!-- Fixed Header -->
+                    <div class="flex items-center justify-between border-b border-slate-800 px-6 py-4 bg-slate-950/50">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Edit Data Operator</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Perbarui informasi kontak atau status operasional operator.</p>
+                        </div>
+                        <button type="button" onclick="closeEditCarrierModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-                    <button type="button" onclick="closeEditCarrierModal()" class="text-slate-400 hover:text-white transition">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+
+                    <form id="editCarrierForm" method="POST" action="">
+                        @csrf
+                        @method('PUT')
+                        
+                        <div class="p-6 space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5">Kode Operator (Permanen)</label>
+                                <input type="text" id="edit_code" disabled
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 font-mono cursor-not-allowed">
+                            </div>
+
+                            <div>
+                                <label for="edit_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Operator / Maskapai <span class="text-rose-400">*</span></label>
+                                <input type="text" id="edit_name" name="name" required maxlength="255"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="edit_email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Kontak</label>
+                                    <input type="email" id="edit_email" name="contact_email"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label for="edit_phone" class="block text-xs font-semibold text-slate-300 mb-1.5">Nomor Telepon</label>
+                                    <input type="text" id="edit_phone" name="phone"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="edit_status" class="block text-xs font-semibold text-slate-300 mb-1.5">Status Operasional</label>
+                                <select id="edit_status" name="status" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-purple-500">
+                                    <option value="active">ACTIVE (Aktif)</option>
+                                    <option value="inactive">INACTIVE (Nonaktif)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Fixed Footer -->
+                        <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-800 bg-slate-950/60">
+                            <button type="button" onclick="closeEditCarrierModal()"
+                                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow-lg shadow-purple-600/25">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <form id="editCarrierForm" method="POST" action="" class="space-y-4">
-                    @csrf
-                    @method('PUT')
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Kode Operator (Permanen)</label>
-                        <input type="text" id="edit_code" disabled
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 font-mono cursor-not-allowed">
-                    </div>
-
-                    <div>
-                        <label for="edit_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Operator / Maskapai <span class="text-rose-400">*</span></label>
-                        <input type="text" id="edit_name" name="name" required maxlength="255"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="edit_email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Kontak</label>
-                            <input type="email" id="edit_email" name="contact_email"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
-                        </div>
-                        <div>
-                            <label for="edit_phone" class="block text-xs font-semibold text-slate-300 mb-1.5">Nomor Telepon</label>
-                            <input type="text" id="edit_phone" name="phone"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="edit_status" class="block text-xs font-semibold text-slate-300 mb-1.5">Status Operasional</label>
-                        <select id="edit_status" name="status" required
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-purple-500">
-                            <option value="active">ACTIVE (Aktif)</option>
-                            <option value="inactive">INACTIVE (Nonaktif)</option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                        <button type="button" onclick="closeEditCarrierModal()"
-                            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
-                            Batal
-                        </button>
-                        <button type="submit"
-                            class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow-lg shadow-purple-600/25">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
 
         <script>
             function openCreateCarrierModal() {
-                document.getElementById('createCarrierModal').classList.remove('hidden');
+                const modal = document.getElementById('createCarrierModal');
+                modal.classList.remove('hidden');
+                modal.scrollTop = 0;
                 document.getElementById('create_code').focus();
             }
 
             function closeCreateCarrierModal() {
-                document.getElementById('createCarrierModal').classList.add('hidden');
+                const modal = document.getElementById('createCarrierModal');
+                modal.classList.add('hidden');
             }
 
             function openEditCarrierModal(carrier) {
@@ -370,12 +395,23 @@
                 const updateUrl = "{{ url('/admin/carriers') }}/" + carrier.id;
                 document.getElementById('editCarrierForm').action = updateUrl;
 
-                document.getElementById('editCarrierModal').classList.remove('hidden');
+                const modal = document.getElementById('editCarrierModal');
+                modal.classList.remove('hidden');
+                modal.scrollTop = 0;
             }
 
             function closeEditCarrierModal() {
-                document.getElementById('editCarrierModal').classList.add('hidden');
+                const modal = document.getElementById('editCarrierModal');
+                modal.classList.add('hidden');
             }
+
+            // Close on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeCreateCarrierModal();
+                    closeEditCarrierModal();
+                }
+            });
         </script>
     @endif
 

@@ -195,188 +195,213 @@
 
     <!-- Modal 1: Tambah Titik Lokasi Baru -->
     @if(Auth::user()->isAdmin())
-        <div id="createLocationModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
-            <div class="relative w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Tambah Titik Lokasi / Pelabuhan</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Daftarkan pelabuhan, bandara, atau hub baru beserta titik koordinat peta Leaflet.</p>
+        <div id="createLocationModal" 
+             class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 p-3 sm:p-6 transition-opacity"
+             onclick="if(event.target === this) closeCreateLocationModal()">
+            <div class="min-h-full flex items-start justify-center py-6 sm:py-10">
+                <div class="relative w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden"
+                     onclick="event.stopPropagation()">
+                    
+                    <!-- Fixed Header -->
+                    <div class="flex items-center justify-between border-b border-slate-800 px-6 py-4 bg-slate-950/50">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Tambah Titik Lokasi / Pelabuhan</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Daftarkan pelabuhan, bandara, atau hub baru beserta titik koordinat peta Leaflet.</p>
+                        </div>
+                        <button type="button" onclick="closeCreateLocationModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-                    <button type="button" onclick="closeCreateLocationModal()" class="text-slate-400 hover:text-white transition">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+
+                    <form method="POST" action="{{ route('admin.locations.store') }}">
+                        @csrf
+                        
+                        <div class="p-6 space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="create_loc_code" class="block text-xs font-semibold text-slate-300 mb-1.5">Kode UN/LOCODE <span class="text-rose-400">*</span></label>
+                                    <input type="text" id="create_loc_code" name="code" required maxlength="50" placeholder="Contoh: IDTPP, SGSIN, NLRTM"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono uppercase">
+                                </div>
+                                <div>
+                                    <label for="create_loc_type" class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe Fasilitas <span class="text-rose-400">*</span></label>
+                                    <select id="create_loc_type" name="type" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="port" selected>Pelabuhan Laut (Port)</option>
+                                        <option value="airport">Bandara Udara (Airport)</option>
+                                        <option value="hub">Pusat Hub Logistik (Hub)</option>
+                                        <option value="warehouse">Gudang Penyimpanan (Warehouse)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="create_loc_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Pelabuhan / Lokasi <span class="text-rose-400">*</span></label>
+                                <input type="text" id="create_loc_name" name="name" required maxlength="255" placeholder="Contoh: Port of Tanjung Priok"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="create_loc_city" class="block text-xs font-semibold text-slate-300 mb-1.5">Kota <span class="text-rose-400">*</span></label>
+                                    <input type="text" id="create_loc_city" name="city" required maxlength="255" placeholder="Contoh: Jakarta Utara"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="create_loc_country" class="block text-xs font-semibold text-slate-300 mb-1.5">Negara <span class="text-rose-400">*</span></label>
+                                    <input type="text" id="create_loc_country" name="country" required maxlength="255" placeholder="Contoh: Indonesia"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="create_loc_address" class="block text-xs font-semibold text-slate-300 mb-1.5">Alamat Terminal (Opsional)</label>
+                                <input type="text" id="create_loc_address" name="address" placeholder="Contoh: Jl. Raya Pelabuhan No. 9"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="create_loc_lat" class="block text-xs font-semibold text-slate-300 mb-1.5">Latitude (-90 s/d 90) <span class="text-rose-400">*</span></label>
+                                    <input type="number" step="any" id="create_loc_lat" name="latitude" required min="-90" max="90" placeholder="-6.102500"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono">
+                                </div>
+                                <div>
+                                    <label for="create_loc_lng" class="block text-xs font-semibold text-slate-300 mb-1.5">Longitude (-180 s/d 180) <span class="text-rose-400">*</span></label>
+                                    <input type="number" step="any" id="create_loc_lng" name="longitude" required min="-180" max="180" placeholder="106.883000"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fixed Footer -->
+                        <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-800 bg-slate-950/60">
+                            <button type="button" onclick="closeCreateLocationModal()"
+                                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-lg shadow-indigo-600/25">
+                                Simpan Lokasi
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <form method="POST" action="{{ route('admin.locations.store') }}" class="space-y-4">
-                    @csrf
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="create_loc_code" class="block text-xs font-semibold text-slate-300 mb-1.5">Kode UN/LOCODE <span class="text-rose-400">*</span></label>
-                            <input type="text" id="create_loc_code" name="code" required maxlength="50" placeholder="Contoh: IDTPP, SGSIN, NLRTM"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono uppercase">
-                        </div>
-                        <div>
-                            <label for="create_loc_type" class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe Fasilitas <span class="text-rose-400">*</span></label>
-                            <select id="create_loc_type" name="type" required
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500">
-                                <option value="port" selected>Pelabuhan Laut (Port)</option>
-                                <option value="airport">Bandara Udara (Airport)</option>
-                                <option value="hub">Pusat Hub Logistik (Hub)</option>
-                                <option value="warehouse">Gudang Penyimpanan (Warehouse)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="create_loc_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Pelabuhan / Lokasi <span class="text-rose-400">*</span></label>
-                        <input type="text" id="create_loc_name" name="name" required maxlength="255" placeholder="Contoh: Port of Tanjung Priok"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="create_loc_city" class="block text-xs font-semibold text-slate-300 mb-1.5">Kota <span class="text-rose-400">*</span></label>
-                            <input type="text" id="create_loc_city" name="city" required maxlength="255" placeholder="Contoh: Jakarta Utara"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label for="create_loc_country" class="block text-xs font-semibold text-slate-300 mb-1.5">Negara <span class="text-rose-400">*</span></label>
-                            <input type="text" id="create_loc_country" name="country" required maxlength="255" placeholder="Contoh: Indonesia"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="create_loc_address" class="block text-xs font-semibold text-slate-300 mb-1.5">Alamat Terminal (Opsional)</label>
-                        <input type="text" id="create_loc_address" name="address" placeholder="Contoh: Jl. Raya Pelabuhan No. 9"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="create_loc_lat" class="block text-xs font-semibold text-slate-300 mb-1.5">Latitude (-90 s/d 90) <span class="text-rose-400">*</span></label>
-                            <input type="number" step="any" id="create_loc_lat" name="latitude" required min="-90" max="90" placeholder="-6.102500"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono">
-                        </div>
-                        <div>
-                            <label for="create_loc_lng" class="block text-xs font-semibold text-slate-300 mb-1.5">Longitude (-180 s/d 180) <span class="text-rose-400">*</span></label>
-                            <input type="number" step="any" id="create_loc_lng" name="longitude" required min="-180" max="180" placeholder="106.883000"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono">
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                        <button type="button" onclick="closeCreateLocationModal()"
-                            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
-                            Batal
-                        </button>
-                        <button type="submit"
-                            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-lg shadow-indigo-600/25">
-                            Simpan Lokasi
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
 
         <!-- Modal 2: Edit Lokasi -->
-        <div id="editLocationModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
-            <div class="relative w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Edit Data Lokasi</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Perbarui nama, alamat, atau koordinat geografis titik pelabuhan.</p>
+        <div id="editLocationModal" 
+             class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 p-3 sm:p-6 transition-opacity"
+             onclick="if(event.target === this) closeEditLocationModal()">
+            <div class="min-h-full flex items-start justify-center py-6 sm:py-10">
+                <div class="relative w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden"
+                     onclick="event.stopPropagation()">
+                    
+                    <!-- Fixed Header -->
+                    <div class="flex items-center justify-between border-b border-slate-800 px-6 py-4 bg-slate-950/50">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Edit Data Lokasi</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Perbarui nama, alamat, atau koordinat geografis titik pelabuhan.</p>
+                        </div>
+                        <button type="button" onclick="closeEditLocationModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-                    <button type="button" onclick="closeEditLocationModal()" class="text-slate-400 hover:text-white transition">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+
+                    <form id="editLocationForm" method="POST" action="">
+                        @csrf
+                        @method('PUT')
+                        
+                        <div class="p-6 space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Kode UN/LOCODE (Permanen)</label>
+                                    <input type="text" id="edit_loc_code" disabled
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 font-mono cursor-not-allowed">
+                                </div>
+                                <div>
+                                    <label for="edit_loc_type" class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe Fasilitas <span class="text-rose-400">*</span></label>
+                                    <select id="edit_loc_type" name="type" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="port">Pelabuhan Laut (Port)</option>
+                                        <option value="airport">Bandara Udara (Airport)</option>
+                                        <option value="hub">Pusat Hub Logistik (Hub)</option>
+                                        <option value="warehouse">Gudang Penyimpanan (Warehouse)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="edit_loc_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Pelabuhan / Lokasi <span class="text-rose-400">*</span></label>
+                                <input type="text" id="edit_loc_name" name="name" required maxlength="255"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="edit_loc_city" class="block text-xs font-semibold text-slate-300 mb-1.5">Kota <span class="text-rose-400">*</span></label>
+                                    <input type="text" id="edit_loc_city" name="city" required maxlength="255"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="edit_loc_country" class="block text-xs font-semibold text-slate-300 mb-1.5">Negara <span class="text-rose-400">*</span></label>
+                                    <input type="text" id="edit_loc_country" name="country" required maxlength="255"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="edit_loc_address" class="block text-xs font-semibold text-slate-300 mb-1.5">Alamat Terminal (Opsional)</label>
+                                <input type="text" id="edit_loc_address" name="address"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="edit_loc_lat" class="block text-xs font-semibold text-slate-300 mb-1.5">Latitude (-90 s/d 90) <span class="text-rose-400">*</span></label>
+                                    <input type="number" step="any" id="edit_loc_lat" name="latitude" required min="-90" max="90"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="edit_loc_lng" class="block text-xs font-semibold text-slate-300 mb-1.5">Longitude (-180 s/d 180) <span class="text-rose-400">*</span></label>
+                                    <input type="number" step="any" id="edit_loc_lng" name="longitude" required min="-180" max="180"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fixed Footer -->
+                        <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-800 bg-slate-950/60">
+                            <button type="button" onclick="closeEditLocationModal()"
+                                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-lg shadow-indigo-600/25">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <form id="editLocationForm" method="POST" action="" class="space-y-4">
-                    @csrf
-                    @method('PUT')
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">Kode UN/LOCODE (Permanen)</label>
-                            <input type="text" id="edit_loc_code" disabled
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 font-mono cursor-not-allowed">
-                        </div>
-                        <div>
-                            <label for="edit_loc_type" class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe Fasilitas <span class="text-rose-400">*</span></label>
-                            <select id="edit_loc_type" name="type" required
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500">
-                                <option value="port">Pelabuhan Laut (Port)</option>
-                                <option value="airport">Bandara Udara (Airport)</option>
-                                <option value="hub">Pusat Hub Logistik (Hub)</option>
-                                <option value="warehouse">Gudang Penyimpanan (Warehouse)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="edit_loc_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Pelabuhan / Lokasi <span class="text-rose-400">*</span></label>
-                        <input type="text" id="edit_loc_name" name="name" required maxlength="255"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="edit_loc_city" class="block text-xs font-semibold text-slate-300 mb-1.5">Kota <span class="text-rose-400">*</span></label>
-                            <input type="text" id="edit_loc_city" name="city" required maxlength="255"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label for="edit_loc_country" class="block text-xs font-semibold text-slate-300 mb-1.5">Negara <span class="text-rose-400">*</span></label>
-                            <input type="text" id="edit_loc_country" name="country" required maxlength="255"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="edit_loc_address" class="block text-xs font-semibold text-slate-300 mb-1.5">Alamat Terminal (Opsional)</label>
-                        <input type="text" id="edit_loc_address" name="address"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="edit_loc_lat" class="block text-xs font-semibold text-slate-300 mb-1.5">Latitude (-90 s/d 90) <span class="text-rose-400">*</span></label>
-                            <input type="number" step="any" id="edit_loc_lat" name="latitude" required min="-90" max="90"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label for="edit_loc_lng" class="block text-xs font-semibold text-slate-300 mb-1.5">Longitude (-180 s/d 180) <span class="text-rose-400">*</span></label>
-                            <input type="number" step="any" id="edit_loc_lng" name="longitude" required min="-180" max="180"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                        <button type="button" onclick="closeEditLocationModal()"
-                            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
-                            Batal
-                        </button>
-                        <button type="submit"
-                            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-lg shadow-indigo-600/25">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
 
         <script>
             function openCreateLocationModal() {
-                document.getElementById('createLocationModal').classList.remove('hidden');
+                const modal = document.getElementById('createLocationModal');
+                modal.classList.remove('hidden');
+                modal.scrollTop = 0;
                 document.getElementById('create_loc_code').focus();
             }
 
             function closeCreateLocationModal() {
-                document.getElementById('createLocationModal').classList.add('hidden');
+                const modal = document.getElementById('createLocationModal');
+                modal.classList.add('hidden');
             }
 
             function openEditLocationModal(location) {
@@ -393,12 +418,23 @@
                 const updateUrl = "{{ url('/admin/locations') }}/" + location.id;
                 document.getElementById('editLocationForm').action = updateUrl;
 
-                document.getElementById('editLocationModal').classList.remove('hidden');
+                const modal = document.getElementById('editLocationModal');
+                modal.classList.remove('hidden');
+                modal.scrollTop = 0;
             }
 
             function closeEditLocationModal() {
-                document.getElementById('editLocationModal').classList.add('hidden');
+                const modal = document.getElementById('editLocationModal');
+                modal.classList.add('hidden');
             }
+
+            // Close on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeCreateLocationModal();
+                    closeEditLocationModal();
+                }
+            });
         </script>
     @endif
 
